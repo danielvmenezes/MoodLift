@@ -41,7 +41,7 @@ The data set is about 1,200 quotes from several hundred writers, each chosen bec
 
 Anything that can't be traced to a source is left out. That includes popular lines that are commonly misattributed.
 
-Mood tags live in `quote_moods` and are added by hand in the Supabase table editor (one row per quote and mood). A quote is tagged with the moods it helps, not the mood it expresses (a hopeful quote is tagged for sadness), and can have several. Set `reviewed = true` once a tag has been checked. The scripts never write tags.
+Mood tags live in `quote_moods`, one row per quote and mood. A quote is tagged with the moods it helps, not the mood it expresses (a hopeful quote is tagged for sadness), and can have several. Every quote starts with tags from the screening pass (`data/quotes/mood-tags.json`), loaded with `reviewed = false`. A reviewer checks them in Supabase, sets `reviewed = true`, and fixes or deletes wrong ones. `load-mood-tags.ts` only adds tags for quotes that have none, so reviewed work is never overwritten.
 
 To tag from an outside tool (a database GUI or a script) instead of the dashboard, use the `quote_tagger` login. It can read quotes and moods and change only `quote_moods`. Connect through the Session pooler as `quote_tagger.<project-ref>`; the project owner sets its password with `alter role quote_tagger with password '...'` and can switch it off with `alter role quote_tagger nologin`. Don't share the admin `postgres` password for this.
 
@@ -55,7 +55,8 @@ node scripts/quotes/harvest-wikiquote.ts   # candidates from authors' pages and 
 node scripts/quotes/verify.ts              # checks every pick, writes quotes.json and rejected.json
 node scripts/quotes/apply-mood-screen.ts labels.tsv  # drops quotes that help none of the four moods
 node scripts/quotes/add-mood-picks.ts picks.tsv      # adds a round picked for anxiety/burnout/overwhelm (then verify)
-node --env-file=.env.local scripts/quotes/load.ts   # syncs the table to quotes.json
+node --env-file=.env.local scripts/quotes/load.ts            # syncs the table to quotes.json
+node --env-file=.env.local scripts/quotes/load-mood-tags.ts  # unreviewed mood tags for untagged quotes
 ```
 
 `data/quotes/excluded.json` lists quotes dropped after review, each with the reason: doubtful attribution, unsuitable content, too long for the card, or not helpful for any of the four moods. Loading needs a server-only `SUPABASE_SECRET_KEY` in `.env.local`. Never give it a `NEXT_PUBLIC_` prefix.
