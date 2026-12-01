@@ -34,7 +34,8 @@ Track the user's current mood and show a quote suited to it.
 - [ ] Quote collection and categorisation pipeline
   - [x] Gather ~2,000 verified quotes (Wikiquote sourced entries, Wikisource/Gutenberg primary texts; `scripts/quotes/`)
   - [x] Screen quotes against the four moods (keep only quotes that help at least one)
-  - [ ] Tag every quote with the moods it helps in `quote_moods` (friend, in the Supabase table editor)
+  - [x] Tag every quote with the moods it helps (screening pass, loaded as unreviewed)
+  - [ ] Review the mood tags in `quote_moods` (friend): set `reviewed = true`, fix or delete wrong ones
   - [x] Top up quotes for anxiety, burnout and overwhelm from theme pages and new authors
   - [ ] Classify by mood with an open-source sentiment model or a lightweight LLM (advisor suggested Jiffy AI) rather than a large LLM
   - [ ] Mental health collaborator reviews quotes for relevance and appropriateness
