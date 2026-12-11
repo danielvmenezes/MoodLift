@@ -140,8 +140,13 @@
 .quote {
   position: relative;
   margin: 0;
-  padding: var(--lk-size-sm) var(--lk-size-2xl) var(--lk-size-sm) var(--lk-size-md);
+  padding: var(--lk-size-2xs) 0 var(--lk-size-2xs) var(--lk-size-md);
   border-left: 2px solid rgba(var(--accent-rgb), 0.6);
+}
+
+/* Room for the unpin button in the composer. */
+.removable {
+  padding-right: var(--lk-size-2xl);
 }
 
 .quoteText {
@@ -338,6 +343,17 @@
   from {
     opacity: 0;
     transform: translateY(-8px) scale(0.98);
+  }
+}
+
+/* Narrow phones: give the text the width. */
+@media (max-width: 360px) {
+  .composer {
+    padding: var(--lk-size-md);
+  }
+
+  .entry {
+    padding: var(--lk-size-sm) var(--lk-size-md) var(--lk-size-md);
   }
 }
 

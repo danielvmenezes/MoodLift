@@ -1,7 +1,15 @@
 "use client";
 
 import { NotebookPen, Trash2, X } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ComponentProps } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type ComponentProps,
+} from "react";
 import {
   JOURNAL_CHAR_LIMIT,
   deleteEntry,
@@ -58,7 +66,10 @@ function AutoTextarea(props: ComponentProps<"textarea">) {
 function PinnedQuote({ quote, onUnpin }: { quote: JournalQuote; onUnpin?: () => void }) {
   const verse = quote.form === "verse";
   return (
-    <figure className={styles.quote} data-testid={onUnpin ? "journal-pinned-quote" : undefined}>
+    <figure
+      className={onUnpin ? `${styles.quote} ${styles.removable}` : styles.quote}
+      data-testid={onUnpin ? "journal-pinned-quote" : undefined}
+    >
       <blockquote className={verse ? `${styles.quoteText} ${styles.verse}` : styles.quoteText}>
         {verse ? quote.text : `“${quote.text}”`}
       </blockquote>
@@ -75,8 +86,12 @@ function PinnedQuote({ quote, onUnpin }: { quote: JournalQuote; onUnpin?: () => 
   );
 }
 
+const noSubscribe = () => () => {};
+
 function Composer({ onSaved }: { onSaved: (entry: JournalEntry) => void }) {
   const draft = useJournalDraft();
+  // False in the server HTML, true once React has taken over (tests wait for it).
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const counterId = useId();
   const used = entryLength(draft);
   const left = JOURNAL_CHAR_LIMIT - used;
@@ -90,6 +105,7 @@ function Composer({ onSaved }: { onSaved: (entry: JournalEntry) => void }) {
       className={styles.composer}
       aria-label="New journal entry"
       data-testid="journal-composer"
+      data-hydrated={hydrated}
       onSubmit={(event) => {
         event.preventDefault();
         const entry = saveDraft();
