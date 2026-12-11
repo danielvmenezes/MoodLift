@@ -34,12 +34,15 @@
   font-size: 34px;
   font-weight: 500;
   line-height: 1.2;
+  text-wrap: balance;
   color: var(--ink);
 }
 
 .subtitle {
   margin: 0;
   font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
   color: var(--ink-muted);
 }
 

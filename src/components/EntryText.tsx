@@ -6,7 +6,7 @@ import styles from "./EntryText.module.css";
 
 // The counter warns from here on.
 const WARN_AT = 0.9;
-const fmt = new Intl.NumberFormat("en");
+const fmt = new Intl.NumberFormat("en-GB");
 
 /**
  * The entry's text box and its character counter. Grows with its text so

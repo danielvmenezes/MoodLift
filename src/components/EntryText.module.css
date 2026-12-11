@@ -46,11 +46,11 @@
 }
 
 .counter[data-level="warn"] {
-  color: #ffd08a;
+  color: var(--warning-text);
 }
 
 .counter[data-level="full"] {
-  color: #ffb4a8;
+  color: var(--danger-text);
 }
 
 .full {

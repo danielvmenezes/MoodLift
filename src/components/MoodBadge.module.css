@@ -3,6 +3,7 @@
   align-items: center;
   gap: var(--lk-size-xs);
   min-width: 0;
+  max-width: 100%;
   color: var(--ink);
 }
 
@@ -43,4 +44,9 @@
   gap: var(--lk-size-md);
   font-size: 24px;
   font-weight: 600;
+}
+
+/* The large badge is the main fact on Profile: wrap it rather than cut it off. */
+.lg .text {
+  white-space: normal;
 }

@@ -14,6 +14,13 @@
   --ink-muted: rgba(244, 251, 251, 0.72);
   --accent: #3ee6e6;
   --accent-rgb: 62, 230, 230;
+  /* Solid accent buttons: the pressable edge below them and their label. */
+  --accent-edge: #1b9a9a;
+  --on-accent: #03201f;
+  /* Destructive actions and hard limits; warnings stay clear of --level-great. */
+  --danger-text: #ffb4a8;
+  --danger-bg: rgba(255, 120, 100, 0.2);
+  --warning-text: #ffb27a;
 
   /* Clear liquid glass (controls) */
   --glass-fill: rgba(255, 255, 255, 0.06);
@@ -39,8 +46,25 @@ html,
 body {
   margin: 0;
   padding: 0;
-  max-width: 100vw;
   overflow-x: hidden;
+}
+
+/* Keyboard focus and in-page jumps stop above the floating nav, not under it. */
+html {
+  scroll-padding-block-end: calc(var(--nav-height) + var(--nav-offset) + var(--lk-size-sm));
+}
+
+/* Visually hidden, still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 body {
@@ -51,6 +75,13 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-muted: rgba(244, 251, 251, 0.9);
+    --frost-rim: rgba(255, 255, 255, 0.3);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

@@ -15,7 +15,7 @@ export default function MoodBadge({
   const Icon = LEVEL_ICONS[level];
   return (
     <span className={`${styles.badge} ${styles[size]}`} data-level={level}>
-      <Icon className={styles.icon} size={size === "lg" ? 40 : 16} strokeWidth={2} aria-hidden="true" />
+      <Icon className={styles.icon} size={size === "lg" ? 40 : 16} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
       <span className={styles.text}>{describe(level, mood)}</span>
     </span>
   );
