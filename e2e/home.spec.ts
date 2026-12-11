@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { brightestPixel, contrast } from "./contrast";
+import { skipDailyCheckIn } from "./helpers";
+
+test.beforeEach(({ page }) => skipDailyCheckIn(page));
 
 test.describe("Main quote page", () => {
   test.beforeEach(async ({ page }) => {
@@ -75,14 +78,13 @@ test.describe("Main quote page", () => {
     await expect(undo).toBeDisabled();
   });
 
-  test("bottom navigation shows Mood, Quotes, Journal with Quotes current", async ({ page }) => {
+  test("bottom navigation shows Profile, Quotes, Journal with Quotes current", async ({ page }) => {
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toBeVisible();
-    await expect(nav.locator("a, button")).toHaveText(["Mood", "Quotes", "Journal"]);
+    await expect(nav.getByRole("link")).toHaveText(["Profile", "Quotes", "Journal"]);
     await expect(nav.getByRole("link", { name: "Quotes" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/profile");
     await expect(nav.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");
-    // Mood has no page yet.
-    await expect(nav.getByRole("button", { name: "Mood" })).toHaveAttribute("aria-disabled", "true");
     await expect(nav.locator("svg")).toHaveCount(3);
 
     // Floats at the bottom, centred, inside the viewport.

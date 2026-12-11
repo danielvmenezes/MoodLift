@@ -4,6 +4,8 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--lk-size-md);
   width: 100%;
   height: var(--lk-size-3xl);
   padding: 0 var(--lk-size-lg);

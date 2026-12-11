@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import JournalView from "@/components/JournalView";
 import SiteHeader from "@/components/SiteHeader";
-import styles from "./page.module.css";
+import styles from "../scrolling-page.module.css";
 
 export const metadata: Metadata = {
   title: "Journal · MoodLift",

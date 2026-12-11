@@ -1,4 +1,4 @@
-/* Unlike the quote page, the journal grows with its entries and scrolls. */
+/* Pages that grow with their content and scroll (journal, profile), unlike the quote page. */
 .page {
   position: relative;
   display: flex;

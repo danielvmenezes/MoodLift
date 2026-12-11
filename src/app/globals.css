@@ -61,3 +61,12 @@ body {
     --frost-blur: none;
   }
 }
+
+/* Tints for how someone feels overall, used on mood icons. */
+:root {
+  --level-great: #ffd98a;
+  --level-good: #8ce6c8;
+  --level-okay: #c3d3d4;
+  --level-low: #9fc2ee;
+  --level-rough: #c7b0f0;
+}

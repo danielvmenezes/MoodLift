@@ -1,0 +1,206 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-lg);
+  width: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-size-md);
+  padding: var(--lk-size-lg);
+  border: 1px solid var(--frost-rim);
+  border-radius: 28px;
+  background: var(--frost-fill);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    var(--glass-shadow);
+}
+
+.cardHeading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.empty {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* Today's path: chips joined by arrows, wrapping on narrow screens. */
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lk-size-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-size-xs);
+}
+
+.arrow {
+  color: var(--ink-muted);
+}
+
+.stepChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lk-size-2xs);
+  padding: var(--lk-size-2xs) var(--lk-size-sm);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.step[data-level="great"] svg {
+  color: var(--level-great);
+}
+
+.step[data-level="good"] svg {
+  color: var(--level-good);
+}
+
+.step[data-level="okay"] svg {
+  color: var(--level-okay);
+}
+
+.step[data-level="low"] svg {
+  color: var(--level-low);
+}
+
+.step[data-level="rough"] svg {
+  color: var(--level-rough);
+}
+
+/* Duolingo-style button: solid accent with a darker edge to press into. */
+.update {
+  height: 48px;
+  margin-top: var(--lk-size-2xs);
+  padding: 0 var(--lk-size-xl);
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  box-shadow: 0 4px 0 #1b9a9a;
+  color: #03201f;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+
+.update:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #1b9a9a;
+}
+
+.update:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ---------- Last 7 days ---------- */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--lk-size-2xs);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lk-size-xs);
+  min-width: 0;
+}
+
+.dayIcon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 44px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--level-okay);
+}
+
+.day[data-level="great"] .dayIcon {
+  color: var(--level-great);
+}
+
+.day[data-level="good"] .dayIcon {
+  color: var(--level-good);
+}
+
+.day[data-level="low"] .dayIcon {
+  color: var(--level-low);
+}
+
+.day[data-level="rough"] .dayIcon {
+  color: var(--level-rough);
+}
+
+.day:not([data-level]) .dayIcon {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.dayName {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.day:last-child .dayName {
+  color: var(--accent);
+}
+
+.note {
+  margin: 0;
+  padding: 0 var(--lk-size-xs);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 360px) {
+  .card {
+    padding: var(--lk-size-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update {
+    transition: none;
+  }
+}

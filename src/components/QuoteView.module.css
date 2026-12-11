@@ -52,21 +52,8 @@
   color: var(--ink);
   overflow-wrap: break-word;
   text-wrap: balance;
-}
-
-/* Verse: the poem's own line breaks, left-aligned in a centred block.
-   A wrapped line hangs indented so it reads as a continuation. */
-.verse {
-  font-size: 21px;
-  line-height: 1.5;
-  text-align: left;
-  text-wrap: wrap;
-}
-
-.line {
-  display: block;
-  padding-left: 1em;
-  text-indent: -1em;
+  /* Verse keeps its own line breaks (see quoted()). */
+  white-space: pre-line;
 }
 
 /* The quote's space: everything above the credit. Quote sits centred in it. */
@@ -359,10 +346,6 @@
 
   .quote {
     font-size: 36px;
-  }
-
-  .verse {
-    font-size: 26px;
   }
 
   .next {

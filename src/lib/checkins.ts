@@ -1,0 +1,123 @@
+import { useSyncExternalStore } from "react";
+import { localStore } from "./local-store";
+import { LEVELS, MOODS, assessMood, type Intensity, type Level, type Mood } from "./mood";
+
+/**
+ * Mood check-ins, kept in this browser until sign-in exists. Like the
+ * journal, this module is the only thing to change when they move to Supabase.
+ */
+
+export type Checkin = {
+  id: string;
+  /** ISO timestamp. */
+  at: string;
+  /** Local calendar day, "YYYY-MM-DD". */
+  day: string;
+  level: Level;
+  reasons: string[];
+  mood: Mood | null;
+  intensity: Intensity | null;
+};
+
+const KEEP_DAYS = 60;
+const NO_CHECKINS: Checkin[] = [];
+
+/** The local calendar day of `date`, "YYYY-MM-DD". */
+export function localDay(date = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function parseCheckins(v: unknown): Checkin[] {
+  if (!Array.isArray(v)) return NO_CHECKINS;
+  return v.flatMap((c) => {
+    if (!c || typeof c !== "object") return [];
+    const r = c as Record<string, unknown>;
+    if (typeof r.id !== "string" || typeof r.at !== "string" || typeof r.day !== "string") return [];
+    if (!LEVELS.includes(r.level as Level)) return [];
+    const reasons = Array.isArray(r.reasons) ? r.reasons.filter((x): x is string => typeof x === "string") : [];
+    const mood = MOODS.includes(r.mood as Mood) ? (r.mood as Mood) : null;
+    const intensity = ["mild", "moderate", "strong"].includes(r.intensity as string)
+      ? (r.intensity as Intensity)
+      : null;
+    return [{ id: r.id, at: r.at, day: r.day, level: r.level as Level, reasons, mood, intensity }];
+  });
+}
+
+const checkinsStore = localStore("moodlift:checkins:v1", NO_CHECKINS, parseCheckins);
+/** The local day the daily prompt was last shown (and answered or skipped). */
+const promptedStore = localStore<string | null>("moodlift:checkin-prompted:v1", null, (v) =>
+  typeof v === "string" ? v : null,
+);
+
+/** Every check-in, newest first. */
+export const useCheckins = checkinsStore.useValue;
+
+// These only read the clock when there are check-ins, which is never the
+// case on the server (the store's server snapshot is empty).
+
+/** Today's check-ins, oldest first: the path their mood took today. */
+export function todaysPath(checkins: Checkin[]) {
+  if (checkins.length === 0) return NO_CHECKINS;
+  const today = localDay();
+  return checkins.filter((c) => c.day === today).reverse();
+}
+
+/** The latest check-in made today, if any. */
+export function latestToday(checkins: Checkin[]) {
+  if (checkins.length === 0) return null;
+  const today = localDay();
+  return checkins.find((c) => c.day === today) ?? null;
+}
+
+/** The last `n` days, oldest first, each with that day's latest check-in. */
+export function lastNDays(checkins: Checkin[], n: number, now = new Date()) {
+  return Array.from({ length: n }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (n - 1 - i));
+    const day = localDay(date);
+    return { day, date, checkin: checkins.find((c) => c.day === day) ?? null };
+  });
+}
+
+function newId() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+/** Records a check-in, assessing its mood from the answers. */
+export function addCheckin(level: Level, reasons: string[]): Checkin {
+  const now = new Date();
+  const checkin: Checkin = {
+    id: newId(),
+    at: now.toISOString(),
+    day: localDay(now),
+    level,
+    reasons,
+    ...assessMood(level, reasons),
+  };
+  const oldest = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - KEEP_DAYS));
+  checkinsStore.write([checkin, ...checkinsStore.read().filter((c) => c.day > oldest)]);
+  markPrompted();
+  return checkin;
+}
+
+/** The daily prompt has been dealt with today (answered or skipped). */
+export function markPrompted() {
+  promptedStore.write(localDay());
+}
+
+const noSubscribe = () => () => {};
+
+/**
+ * Whether the daily check-in should open: not yet shown today and no
+ * check-in today. Always false on the server and during hydration.
+ */
+export function useDailyPromptDue() {
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const prompted = promptedStore.useValue();
+  const checkins = useCheckins();
+  if (!hydrated) return false;
+  const today = localDay();
+  return prompted !== today && !checkins.some((c) => c.day === today);
+}
