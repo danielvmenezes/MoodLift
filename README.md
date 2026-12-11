@@ -1,6 +1,6 @@
 # MoodLift
 
-A small web app that shows one uplifting quote at a time. Tap the circle for another quote, tap undo to go back, or open the journal to write a few lines about how you're doing. Built with Next.js 16 (App Router, TypeScript), backed by Supabase and deployed on Vercel.
+A small web app that shows one uplifting quote at a time. Tap the circle for another quote, tap undo to go back, open the journal to write a few lines about how you're doing, or check in with how you feel. Built with Next.js 16 (App Router, TypeScript), backed by Supabase and deployed on Vercel.
 
 ## Running locally
 
@@ -37,6 +37,18 @@ Every journal entry starts from a quote. Tapping **Journal** under a quote opens
 `/journal` (the Journal tab) lists past entries, newest first, each with its quote. Entries can be edited in place (the quote stays fixed) or deleted; there's no way to start an entry there.
 
 For now entries and the draft are kept in the browser's `localStorage`, so they stay on that device and nothing is sent to Supabase. All storage goes through `src/lib/journal.ts`, which is the only file that needs to change when entries move to the database.
+
+## Mood check-in and Profile
+
+The first time the app opens each day, a two-screen check-in asks how you feel (Great, Good, Okay, Low or Rough) and then what's behind it (up to two reasons). It can be skipped for the day. Profile (in the bottom nav) shows today's mood, the path it took if you checked in again, and the last seven days, and has a button to update your mood when it changes.
+
+The answers become one of the four moods in `public.moods` (`src/lib/mood.ts`):
+
+- Great and Good get no mood; they ask what's helping instead.
+- For Okay, Low and Rough, each reason adds weight to one or two moods (for example "Worried about what's coming" adds anxiety 2 and overwhelm 1). The highest total wins, and a tie goes to the mood the first-picked reason weights most. "Not sure" gives no mood.
+- The overall answer sets the intensity: Okay is mild, Low moderate, Rough strong.
+
+Check-ins are kept in the browser's `localStorage` for now (`src/lib/checkins.ts`); they'll move to Supabase with sign-in. Quotes aren't filtered by mood yet.
 
 ## Quotes
 

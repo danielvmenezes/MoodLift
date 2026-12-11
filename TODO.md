@@ -17,12 +17,13 @@ Track the user's current mood and show a quote suited to it.
 - [x] Long quotes scale to fit the card; page never scrolls
 - [x] Responsive layout (phone, tablet, desktop), covered by Playwright e2e tests
 - [x] Dark, comforting base theme (no harsh bright screens)
-- [x] Bottom navigation bar (draft UI)
+- [x] Bottom navigation bar
 - [x] Icons from a standard library (Lucide), no generated graphics
-- [ ] Mood selection page (Figma: *Mood selection* screen)
+- [x] Daily mood check-in (two screens, scored into one of the four moods; stored locally until auth)
+- [x] Profile page with today's mood path and the last 7 days
 - [ ] Interface changes to match the selected mood
 - [ ] Quotes filtered by the selected mood (currently random across all)
-- [ ] Wire bottom nav to routes (Mood / Quotes / Journal)
+- [x] Wire bottom nav to routes (Profile / Quotes / Journal)
 - [x] Supabase project + `quotes` table (text, author, work, source, verification, rights, form; moods to come in a join table)
 - [x] Load quotes from Supabase instead of `src/lib/quotes.ts` (bundled quotes kept as offline fallback)
 - [ ] Deploy to Vercel (add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` env vars)
@@ -39,12 +40,12 @@ Track the user's current mood and show a quote suited to it.
   - [x] Top up quotes for anxiety, burnout and overwhelm from theme pages and new authors
   - [ ] Classify by mood with an open-source sentiment model or a lightweight LLM (advisor suggested Jiffy AI) rather than a large LLM
   - [ ] Mental health collaborator reviews quotes for relevance and appropriateness
-- [ ] Supabase Auth
+- [ ] Supabase Auth (then move journal entries and check-ins to the database)
 - [ ] Favourite button and a personal saved-quotes area
 - [ ] Community / metrics page (e.g. most-favourited quotes this week)
 - [ ] Quote of the Week: dev-curated, with a fun fact about its origin
 - [ ] Journal
-  - [ ] Private entry about a quote (the Journal button on the quote page opens this)
+  - [x] Private entry about a quote (the Journal button on the quote page opens this; stored locally until auth)
   - [ ] Optional toggle to share an entry to the community page
   - [ ] Row-level security so entries are readable only by their owner unless shared
 
