@@ -1,6 +1,6 @@
 # MoodLift
 
-A small web app that shows one uplifting quote at a time. Tap the circle for another quote, tap undo to go back. Built with Next.js 16 (App Router, TypeScript), backed by Supabase and deployed on Vercel.
+A small web app that shows one uplifting quote at a time. Tap the circle for another quote, tap undo to go back, or open the journal to write a few lines about how you're doing. Built with Next.js 16 (App Router, TypeScript), backed by Supabase and deployed on Vercel.
 
 ## Running locally
 
@@ -29,6 +29,12 @@ npx playwright test --project=mobile # one viewport
 ```
 
 The e2e suite pins down the layout: the page never scrolls, the card and buttons never move between quotes, quotes stay legible over the animated background, and every quote in the data set fits the smallest (320px) card.
+
+## Journal
+
+`/journal` has a short entry form with two optional prompts ("What's on your mind?" and "One small thing that helped") and a list of past entries, newest first. The Journal button on the quote page opens it with that quote pinned to the entry; the Journal tab in the bottom nav opens a blank entry. Each entry has 1,000 characters, shared between both prompts, with a live counter.
+
+For now entries and the unsaved draft are kept in the browser's `localStorage`, so they stay on that device and nothing is sent to Supabase. All storage goes through `src/lib/journal.ts`, which is the only file that needs to change when entries move to the database.
 
 ## Quotes
 
