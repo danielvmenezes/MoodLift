@@ -108,13 +108,13 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
           saved.set(true);
         }}
       />
-      <Toast shown={saved.shown} testId="journal-saved-toast">
+      <Toast toast={saved} testId="journal-saved-toast">
         Saved to your journal
         <Link href="/journal" className={toastLinkClass}>
-          View
+          View journal
         </Link>
       </Toast>
-      <Toast shown={copied.shown} testId="copied-toast">
+      <Toast toast={copied} testId="copied-toast">
         Copied to clipboard
       </Toast>
     </section>

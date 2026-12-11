@@ -64,7 +64,7 @@
   justify-content: center;
   width: 100%;
   min-height: 0;
-  animation: materialize 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: materialize 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Pinned at the card's foot: same height for every quote. Fades, never moves.
@@ -76,9 +76,9 @@
   width: 100%;
   min-width: 0;
   white-space: nowrap;
-  animation: fadeIn 520ms ease-out;
+  animation: fadeIn 300ms ease-out;
   font-size: 13px;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.015em;
   color: var(--ink-muted);
 }
 
@@ -101,8 +101,8 @@
 @keyframes materialize {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: scale(0.98);
+    filter: blur(4px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -117,7 +117,8 @@
 .next {
   position: relative;
   isolation: isolate;
-  border: none;
+  /* Transparent until forced-colors mode, which drops the glass but paints borders. */
+  border: 1px solid transparent;
   color: var(--ink);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -131,7 +132,7 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   transition:
-    transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 150ms ease-out,
     --light 260ms ease;
 }
 
@@ -141,7 +142,7 @@
 .next::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px;
   z-index: -1;
   padding: 1.25px;
   border-radius: inherit;
@@ -163,18 +164,19 @@
   pointer-events: none;
 }
 
-.journal:enabled:hover,
-.undo:enabled:hover,
-.next:hover {
-  --light: 0.5;
+@media (hover: hover) {
+  .journal:enabled:hover,
+  .undo:enabled:hover,
+  .next:hover {
+    --light: 0.5;
+  }
 }
 
 .journal:enabled:active,
 .undo:enabled:active,
 .next:active {
   --light: 1;
-  transform: scale(0.94);
-  transition-duration: 140ms;
+  transform: scale(0.96);
 }
 
 .journal:focus-visible,
@@ -189,6 +191,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--lk-size-sm);
+  flex: none;
   height: 42px;
   padding: 0 var(--lk-size-lg) 0 var(--lk-size-md);
   border-radius: 100px;
@@ -244,7 +247,6 @@
   border-radius: 50%;
   box-shadow:
     inset 0 -18px 30px -12px rgba(var(--accent-rgb), 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     0 22px 44px rgba(0, 0, 0, 0.45);
 }
 
@@ -259,12 +261,23 @@
   opacity: 0.3;
   pointer-events: none;
   animation: breathe 4.2s ease-in-out infinite;
-  transition: opacity 260ms ease;
 }
 
-.next:active .halo {
-  animation: none;
-  opacity: 1;
+/* Press glow: its own layer so the breathing halo never jumps on release. */
+.press {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 50%;
+  box-shadow: 0 0 56px rgba(var(--accent-rgb), 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease-out;
+}
+
+.next:active .press {
+  opacity: 0.7;
+  transition-duration: 140ms;
 }
 
 /* Curved specular highlight across the top of the lens. */
@@ -306,6 +319,10 @@
 
 /* Short screens: the card gets shorter, so give the quote a little more room inside it. */
 @media (max-height: 760px) {
+  .moment {
+    gap: var(--lk-size-md);
+  }
+
   .card {
     padding: var(--lk-size-lg) var(--lk-size-md);
   }
@@ -315,9 +332,22 @@
   }
 }
 
+/* Very short screens (landscape phones, 200% zoom): the card can't shrink far
+   enough to fit the quote, so keep its size and let the page scroll instead. */
+@media (max-height: 639px) {
+  .card {
+    flex-shrink: 0;
+    height: 260px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* No movement or blur; a short cross-fade still marks the new quote. */
   .quoteArea,
-  .credit,
+  .credit {
+    animation: fadeIn 200ms ease-out;
+  }
+
   .halo {
     animation: none;
   }

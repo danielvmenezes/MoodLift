@@ -35,6 +35,16 @@
   border: 0;
 }
 
+/* Too short to fit everything (landscape phones, 200% zoom): scroll rather than
+   squash the quote or hide the controls under the nav. */
+@media (max-height: 639px) {
+  .page {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
+
 @media (min-width: 768px) {
   .main {
     padding-top: var(--lk-size-xl);

@@ -121,6 +121,21 @@ test.describe("Main quote page", () => {
     expect(undo!.y + undo!.height).toBeLessThanOrEqual(nav!.y);
   });
 
+  test("too short to fit (landscape phone, 200% zoom), it scrolls instead of hiding the controls", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "mobile", "one viewport is enough");
+    await page.setViewportSize({ width: 852, height: 393 });
+    const card = (await page.getByTestId("quote-card").boundingBox())!;
+    expect(card.height).toBeGreaterThanOrEqual(250);
+    await page.getByTestId("next-quote-button").scrollIntoViewIfNeeded();
+    const [nav, next] = await Promise.all([
+      page.getByTestId("bottom-nav").boundingBox(),
+      page.getByTestId("next-quote-button").boundingBox(),
+    ]);
+    expect(next!.y + next!.height).toBeLessThanOrEqual(nav!.y);
+  });
+
   test("every quote fits the card, and the layout never moves", async ({ page }) => {
     const text = page.getByTestId("quote-text");
     const card = page.getByTestId("quote-card");
