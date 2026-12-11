@@ -12,9 +12,6 @@
   line-height: 1.5;
   color: var(--ink);
   overflow-wrap: break-word;
-}
-
-.verse {
   white-space: pre-line;
 }
 

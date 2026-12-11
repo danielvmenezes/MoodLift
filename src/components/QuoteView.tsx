@@ -4,6 +4,7 @@ import { NotebookPen, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent } from "react";
 import { fetchRandomQuotes, shuffledFallback, type Quote } from "@/lib/quotes";
+import { quoted } from "@/lib/quote-marks";
 import JournalSheet from "./JournalSheet";
 import styles from "./QuoteView.module.css";
 
@@ -153,7 +154,6 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
   const [state, dispatch] = useReducer(reducer, initial, init);
   const { current: quote, history } = state;
   useQuoteQueue(state, dispatch, !placeholder);
-  const verse = quote?.form === "verse";
   const testId = (id: string) => (placeholder ? undefined : id);
   // Every next/undo changes the history length, so it identifies each change.
   const change = history.length;
@@ -173,19 +173,11 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
           <div ref={areaRef} className={styles.quoteArea}>
             <blockquote
               ref={quoteRef}
-              className={verse ? `${styles.quote} ${styles.verse}` : styles.quote}
+              className={styles.quote}
               aria-live={placeholder ? undefined : "polite"}
               data-testid={testId("quote-text")}
             >
-              {!quote
-                ? null
-                : verse
-                  ? quote.text.split("\n").map((line, i) => (
-                      <span key={i} className={styles.line}>
-                        {line}
-                      </span>
-                    ))
-                  : `“${quote.text}”`}
+              {quote && quoted(quote.text, quote.form)}
             </blockquote>
           </div>
           <figcaption className={styles.credit} data-testid={testId("quote-credit")}>
