@@ -53,13 +53,20 @@ const promptedStore = localStore<string | null>("moodlift:checkin-prompted:v1", 
 /** Every check-in, newest first. */
 export const useCheckins = checkinsStore.useValue;
 
+// These only read the clock when there are check-ins, which is never the
+// case on the server (the store's server snapshot is empty).
+
 /** Today's check-ins, oldest first: the path their mood took today. */
-export function todaysPath(checkins: Checkin[], today = localDay()) {
+export function todaysPath(checkins: Checkin[]) {
+  if (checkins.length === 0) return NO_CHECKINS;
+  const today = localDay();
   return checkins.filter((c) => c.day === today).reverse();
 }
 
 /** The latest check-in made today, if any. */
-export function latestToday(checkins: Checkin[], today = localDay()) {
+export function latestToday(checkins: Checkin[]) {
+  if (checkins.length === 0) return null;
+  const today = localDay();
   return checkins.find((c) => c.day === today) ?? null;
 }
 

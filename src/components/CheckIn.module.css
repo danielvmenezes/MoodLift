@@ -1,0 +1,402 @@
+/* Full screen on every device; the content keeps to a phone-width column. */
+.dialog {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  /* The screens scroll inside; sliding screens never make a scrollbar. */
+  overflow: hidden;
+  border: none;
+  color: var(--ink);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(var(--accent-rgb), 0.12), transparent 70%),
+    linear-gradient(to bottom, #082022, #0b2a2c);
+}
+
+.dialog::backdrop {
+  background: var(--bg-top);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-lg);
+  width: 100%;
+  max-width: 560px;
+  height: 100%;
+  margin: 0 auto;
+  padding: calc(var(--lk-size-md) + env(safe-area-inset-top)) var(--lk-size-lg)
+    calc(var(--lk-size-lg) + env(safe-area-inset-bottom));
+}
+
+/* ---------- Top bar: back/close · progress · skip ---------- */
+.top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lk-size-md);
+}
+
+.iconButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+
+.progress {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress) * 100%);
+  border-radius: inherit;
+  background: var(--accent);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  transition: width 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.skip {
+  flex: none;
+  padding: var(--lk-size-xs) var(--lk-size-2xs);
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skip:hover {
+  color: var(--ink);
+}
+
+/* ---------- Screens ---------- */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lk-size-lg);
+  min-height: 0;
+  /* The tiles scroll on very short screens; Continue stays pinned below. */
+  overflow-y: auto;
+  margin: 0 calc(-1 * var(--lk-size-2xs));
+  padding: var(--lk-size-2xs);
+  animation: slideIn 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fromLeft {
+  animation-name: slideInBack;
+}
+
+.headingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-2xs);
+}
+
+.heading {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+.levels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-sm);
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lk-size-sm);
+}
+
+/* ---------- Tiles: chunky, with a solid bottom edge they press down onto ---------- */
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--lk-size-md);
+  min-height: 64px;
+  padding: var(--lk-size-sm) var(--lk-size-md);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-bottom-width: 5px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 90ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.tile:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Pressed: sink by the depth of the bottom edge. */
+.tile:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+  margin-bottom: 3px;
+}
+
+.tile[aria-checked="true"],
+.tile[aria-pressed="true"] {
+  border-color: rgba(var(--accent-rgb), 0.85);
+  background: rgba(var(--accent-rgb), 0.13);
+}
+
+.tileIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--level-okay);
+}
+
+.tile[data-level="great"] .tileIcon {
+  color: var(--level-great);
+}
+
+.tile[data-level="good"] .tileIcon {
+  color: var(--level-good);
+}
+
+.tile[data-level="low"] .tileIcon {
+  color: var(--level-low);
+}
+
+.tile[data-level="rough"] .tileIcon {
+  color: var(--level-rough);
+}
+
+.tileLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.tick {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Reasons: icon above the words, two per row. */
+.reason {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lk-size-xs);
+  min-height: 104px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.reason .tileIcon {
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+}
+
+.reason .tick {
+  position: absolute;
+  top: var(--lk-size-sm);
+  right: var(--lk-size-sm);
+}
+
+/* "Not sure" spans the row and stays compact. */
+.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: 64px;
+}
+
+.wide .tick {
+  position: static;
+}
+
+/* ---------- Continue: pinned, solid accent with a darker edge ---------- */
+.footer {
+  flex: none;
+}
+
+.continue {
+  width: 100%;
+  height: 54px;
+  border: none;
+  border-radius: 16px;
+  background: var(--accent);
+  box-shadow: 0 5px 0 #1b9a9a;
+  color: #03201f;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+
+.continue:enabled:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 #1b9a9a;
+}
+
+.continue:disabled {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 5px 0 rgba(255, 255, 255, 0.06);
+  color: rgba(244, 251, 251, 0.5);
+}
+
+.iconButton:focus-visible,
+.skip:focus-visible,
+.tile:focus-visible,
+.continue:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Done: a short celebration ---------- */
+.done {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lk-size-md);
+  text-align: center;
+}
+
+.doneIcon {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 0 10px rgba(var(--accent-rgb), 0.06),
+    0 0 60px rgba(var(--accent-rgb), 0.3);
+  color: var(--level-okay);
+  animation: pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.doneIcon[data-level="great"] {
+  color: var(--level-great);
+}
+
+.doneIcon[data-level="good"] {
+  color: var(--level-good);
+}
+
+.doneIcon[data-level="low"] {
+  color: var(--level-low);
+}
+
+.doneIcon[data-level="rough"] {
+  color: var(--level-rough);
+}
+
+.doneMood {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes slideInBack {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (max-height: 700px) {
+  .tile {
+    min-height: 56px;
+  }
+
+  .reason {
+    min-height: 92px;
+  }
+
+  .heading {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .doneIcon {
+    animation: none;
+  }
+
+  .tile,
+  .continue,
+  .progressFill {
+    transition: none;
+  }
+}
