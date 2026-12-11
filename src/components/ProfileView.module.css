@@ -23,7 +23,7 @@
 
 .cardHeading {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -32,7 +32,7 @@
 
 .empty {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--text-body-lg);
   line-height: 1.5;
   color: var(--ink);
 }
@@ -64,30 +64,14 @@
   gap: var(--lk-size-2xs);
   padding: var(--lk-size-2xs) var(--lk-size-sm);
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 13px;
+  background: var(--fill-raised);
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--ink);
 }
 
-.step[data-level="great"] svg {
-  color: var(--level-great);
-}
-
-.step[data-level="good"] svg {
-  color: var(--level-good);
-}
-
 .step[data-level="okay"] svg {
-  color: var(--level-okay);
-}
-
-.step[data-level="low"] svg {
-  color: var(--level-low);
-}
-
-.step[data-level="rough"] svg {
-  color: var(--level-rough);
+  color: var(--level, var(--level-okay));
 }
 
 /* Duolingo-style button: solid accent with a darker edge to press into. */
@@ -102,7 +86,7 @@
   box-shadow: 0 5px 0 var(--accent-edge);
   color: var(--on-accent);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 700;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -147,39 +131,23 @@
   max-width: 44px;
   aspect-ratio: 1;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--level-okay);
-}
-
-.day[data-level="great"] .dayIcon {
-  color: var(--level-great);
-}
-
-.day[data-level="good"] .dayIcon {
-  color: var(--level-good);
-}
-
-.day[data-level="low"] .dayIcon {
-  color: var(--level-low);
-}
-
-.day[data-level="rough"] .dayIcon {
-  color: var(--level-rough);
+  background: var(--fill-subtle);
+  color: var(--level, var(--level-okay));
 }
 
 .day:not([data-level]) .dayIcon {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--fill-faint);
 }
 
 .dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--fill-mark);
 }
 
 .dayName {
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   color: var(--ink-muted);
 }
@@ -220,12 +188,12 @@
 }
 
 .settingLabel {
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 600;
 }
 
 .settingHint {
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.5;
   color: var(--ink-muted);
 }
@@ -236,9 +204,9 @@
   flex: none;
   width: 48px;
   height: 28px;
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid var(--border-control);
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--fill-subtle);
   transition:
     background-color 150ms ease-out,
     border-color 150ms ease-out;
@@ -248,7 +216,7 @@
   content: "";
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -266,6 +234,11 @@
   transform: translateX(20px);
 }
 
+/* Right-to-left: the knob travels the other way. */
+.setting[aria-checked="true"]:dir(rtl) .switch::after {
+  transform: translateX(-20px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switch,
   .switch::after {
@@ -276,9 +249,10 @@
 .note {
   margin: 0;
   padding: 0 var(--lk-size-xs);
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.5;
   color: var(--ink-muted);
+  text-wrap: pretty;
 }
 
 @media (max-width: 360px) {

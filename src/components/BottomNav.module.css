@@ -18,7 +18,7 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    var(--glass-highlight),
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 16px 40px rgba(0, 0, 0, 0.4);
 }
@@ -37,7 +37,7 @@
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -57,10 +57,10 @@
 .item[aria-current="page"] {
   color: var(--accent);
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--fill-raised);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 0 0 1px rgba(var(--accent-rgb), 0.18);
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 /* Accent on the icon only: as 12px text on the lens it falls short of AA. */

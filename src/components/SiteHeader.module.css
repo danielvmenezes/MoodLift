@@ -13,7 +13,7 @@
 }
 
 .brand {
-  font-size: 29px;
+  font-size: var(--text-brand);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--ink);
