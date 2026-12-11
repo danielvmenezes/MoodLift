@@ -26,3 +26,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* 34px to look at, 44px to tap. */
+.chip {
+  position: relative;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
