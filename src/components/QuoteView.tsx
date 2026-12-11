@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerE
 import { fetchRandomQuotes, shuffledFallback, type Quote } from "@/lib/quotes";
 import { quoted } from "@/lib/quote-marks";
 import JournalSheet from "./JournalSheet";
+import { Toast, toastLinkClass, useToast } from "./Toast";
 import styles from "./QuoteView.module.css";
 
 type State = {
@@ -131,21 +132,6 @@ function useFitQuote(change: unknown) {
   return { cardRef, areaRef, quoteRef };
 }
 
-const TOAST_MS = 4000;
-
-/** "Saved to your journal", shown briefly after saving an entry. */
-function useSavedToast() {
-  const [shown, set] = useState(false);
-  useEffect(() => {
-    if (!shown) return;
-    const timer = setTimeout(() => set(false), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [shown]);
-  // Leaving the page (it's kept alive, hidden) dismisses it.
-  useLayoutEffect(() => () => set(false), []);
-  return { shown, set };
-}
-
 /**
  * `initial` is a server-fetched batch: the first is shown, the rest queued.
  * `placeholder` renders the empty card while that batch streams in.
@@ -161,7 +147,7 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
   const [writing, setWriting] = useState(false);
   // Leaving the page (it's kept alive, hidden) closes the sheet.
   useLayoutEffect(() => () => setWriting(false), []);
-  const saved = useSavedToast();
+  const saved = useToast();
   const setSaved = saved.set;
 
   return (
@@ -243,16 +229,12 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
               setSaved(true);
             }}
           />
-          <div className={styles.toastRegion} role="status">
-            {saved.shown && (
-              <p className={styles.toast} data-testid="journal-saved-toast">
-                Saved to your journal
-                <Link href="/journal" className={styles.toastLink}>
-                  View
-                </Link>
-              </p>
-            )}
-          </div>
+          <Toast shown={saved.shown} testId="journal-saved-toast">
+            Saved to your journal
+            <Link href="/journal" className={toastLinkClass}>
+              View
+            </Link>
+          </Toast>
         </>
       )}
     </div>
