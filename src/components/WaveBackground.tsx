@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useStill } from "@/lib/still";
 import styles from "./WaveBackground.module.css";
 
 const VERTEX_SHADER = `
@@ -102,6 +103,17 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
 
 export default function WaveBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The person's own pause switch (Profile), on top of the system setting.
+  const still = useStill();
+  const stillRef = useRef(still);
+  const applyRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    stillRef.current = still;
+    applyRef.current();
+    // Lets CSS stop other ambient motion too (the orb's glow).
+    document.documentElement.toggleAttribute("data-still", still);
+  }, [still]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -144,7 +156,8 @@ export default function WaveBackground() {
 
     let frame = 0;
     let lastDraw = -Infinity;
-    const start = performance.now();
+    let lastTime = STATIC_TIME;
+    let start = performance.now();
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const draw = (time: number) => {
@@ -163,12 +176,14 @@ export default function WaveBackground() {
       }
       gl.uniform2f(uResolution, width, height);
       if (motionQuery.matches) draw(STATIC_TIME);
+      else if (stillRef.current) draw(lastTime);
     };
 
     const loop = (now: number) => {
       if (now - lastDraw >= FRAME_INTERVAL_MS) {
         lastDraw = now;
-        draw(STATIC_TIME + (now - start) / 1000);
+        lastTime = STATIC_TIME + (now - start) / 1000;
+        draw(lastTime);
       }
       frame = requestAnimationFrame(loop);
     };
@@ -178,8 +193,14 @@ export default function WaveBackground() {
       if (motionQuery.matches) {
         canvas.dataset.waveAnimating = "false";
         draw(STATIC_TIME);
+      } else if (stillRef.current) {
+        // Paused by choice: hold the current frame rather than jump.
+        canvas.dataset.waveAnimating = "false";
+        draw(lastTime);
       } else {
         canvas.dataset.waveAnimating = "true";
+        // Carry on from the held frame instead of skipping ahead.
+        start = performance.now() - (lastTime - STATIC_TIME) * 1000;
         frame = requestAnimationFrame(loop);
       }
     };
@@ -188,9 +209,11 @@ export default function WaveBackground() {
     observer.observe(canvas);
     resize();
     applyMotionPreference();
+    applyRef.current = applyMotionPreference;
     motionQuery.addEventListener("change", applyMotionPreference);
 
     return () => {
+      applyRef.current = () => {};
       cancelAnimationFrame(frame);
       observer.disconnect();
       motionQuery.removeEventListener("change", applyMotionPreference);

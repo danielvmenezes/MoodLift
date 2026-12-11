@@ -19,6 +19,29 @@
   background: var(--bg-top);
 }
 
+/* Fades in, and fades out over the last 200ms of the "thanks" screen
+   (CELEBRATE_MS in CheckIn.tsx is 1400) instead of vanishing in one frame.
+   Opacity only, so it stays under reduced motion too. */
+.dialog[open] {
+  animation: dialogIn 250ms ease-out;
+}
+
+.dialog[data-step="done"] {
+  animation: dialogOut 200ms ease-out 1200ms forwards;
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogOut {
+  to {
+    opacity: 0;
+  }
+}
+
 .frame {
   display: flex;
   flex-direction: column;

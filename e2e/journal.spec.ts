@@ -168,6 +168,12 @@ test.describe("Writing from a quote", () => {
     await expect(page.getByTestId("journal-entry").first()).toContainText("Second take.");
   });
 
+  test("Save stays in view while a long entry scrolls", async ({ page }) => {
+    await openSheet(page);
+    await page.getByTestId("journal-text").fill("A line of thought.\n".repeat(50));
+    await expect(page.getByTestId("journal-save")).toBeInViewport();
+  });
+
   test("the sheet's text is legible (WCAG AA)", async ({ page }) => {
     await openSheet(page);
     await page.getByTestId("journal-text").fill("x".repeat(950));

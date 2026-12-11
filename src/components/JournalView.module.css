@@ -220,3 +220,22 @@
   line-height: 1.5;
   color: var(--danger-text);
 }
+
+/* 36px to look at, 44px to tap: the hit area reaches past the visible edge. */
+.icon,
+.keep,
+.delete,
+.cancel,
+.save {
+  position: relative;
+}
+
+.icon::after,
+.keep::after,
+.delete::after,
+.cancel::after,
+.save::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}

@@ -18,16 +18,51 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 -20px 60px rgba(0, 0, 0, 0.45);
+  /* Closing: a quick drop and fade. display/overlay stay discrete so the
+     dialog remains in the top layer until it's done. */
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
 }
 
+/* Opening: a slower rise. */
 .sheet[open] {
-  animation: rise 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: none;
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    transform: translateY(40px);
+  }
 }
 
 .sheet::backdrop {
   background: rgba(2, 10, 11, 0.55);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .body {
@@ -89,7 +124,13 @@
   padding: 0 var(--lk-size-lg);
   border: 1px solid rgba(var(--accent-rgb), 0.45);
   border-radius: 100px;
-  background: rgba(var(--accent-rgb), 0.16);
+  /* Stays in view while a long entry scrolls under it, so the tint sits on
+     an opaque base the text can't show through. */
+  position: sticky;
+  bottom: calc(var(--lk-size-md) + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(rgba(var(--accent-rgb), 0.16), rgba(var(--accent-rgb), 0.16)),
+    rgb(9, 33, 35);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
@@ -104,7 +145,9 @@
 
 @media (hover: hover) {
   .save:enabled:hover {
-    background: rgba(var(--accent-rgb), 0.24);
+    background:
+      linear-gradient(rgba(var(--accent-rgb), 0.24), rgba(var(--accent-rgb), 0.24)),
+      rgb(9, 33, 35);
   }
 }
 
@@ -121,13 +164,6 @@
 .save:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
 }
 
 @media (min-width: 768px) {
@@ -156,11 +192,30 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Fade only, no movement. */
+  .sheet,
   .sheet[open] {
-    animation: none;
+    transform: none;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      transform: none;
+    }
   }
 
   .save {
     transition: none;
   }
+}
+
+/* 36px to look at, 44px to tap. */
+.close {
+  position: relative;
+}
+
+.close::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
