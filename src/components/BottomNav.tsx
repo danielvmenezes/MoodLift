@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUserRound, NotebookPen, Quote, type LucideIcon } from "lucide-react";
+import { CalendarHeart, CircleUserRound, NotebookPen, Quote, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./BottomNav.module.css";
@@ -10,6 +10,7 @@ type NavItem = { label: string; icon: LucideIcon; href: string };
 const ITEMS: NavItem[] = [
   { label: "Profile", icon: CircleUserRound, href: "/profile" },
   { label: "Quotes", icon: Quote, href: "/" },
+  { label: "Week", icon: CalendarHeart, href: "/week" },
   { label: "Journal", icon: NotebookPen, href: "/journal" },
 ];
 
