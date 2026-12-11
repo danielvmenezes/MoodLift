@@ -9,24 +9,6 @@
   overflow: hidden;
 }
 
-.header {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: var(--lk-size-3xl);
-  padding: 0 var(--lk-size-lg);
-  white-space: nowrap;
-}
-
-.brand {
-  font-size: 29px;
-  font-weight: 500;
-  letter-spacing: -0.5px;
-  color: var(--ink);
-}
-
 .main {
   position: relative;
   z-index: 1;
@@ -54,10 +36,6 @@
 }
 
 @media (min-width: 768px) {
-  .header {
-    padding: 0 var(--lk-size-2xl);
-  }
-
   .main {
     padding-top: var(--lk-size-xl);
   }
