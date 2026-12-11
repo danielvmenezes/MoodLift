@@ -254,3 +254,24 @@ test.describe("reduced motion", () => {
     await expect(wave).toHaveAttribute("data-wave-animating", "false");
   });
 });
+
+test.describe("Pause moving background", () => {
+  test("the switch on Profile holds the waves and glow still, and is remembered", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "one viewport is enough");
+    await page.goto("/profile");
+    const wave = page.getByTestId("wave");
+    await expect(wave).toHaveAttribute("data-wave-animating", "true");
+
+    const toggle = page.getByRole("switch", { name: "Pause moving background" });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await expect(wave).toHaveAttribute("data-wave-animating", "false");
+    await expect(page.locator("html")).toHaveAttribute("data-still", "");
+
+    await page.reload();
+    await expect(wave).toHaveAttribute("data-wave-animating", "false");
+    await page.getByRole("switch", { name: "Pause moving background" }).click();
+    await expect(wave).toHaveAttribute("data-wave-animating", "true");
+  });
+});

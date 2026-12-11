@@ -263,6 +263,11 @@
   animation: breathe 4.2s ease-in-out infinite;
 }
 
+/* Paused from Profile: the glow rests at its quietest. */
+:global(html[data-still]) .halo {
+  animation: none;
+}
+
 /* Press glow: its own layer so the breathing halo never jumps on release. */
 .press {
   position: absolute;

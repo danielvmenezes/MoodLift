@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { lastNDays, todaysPath, useCheckins } from "@/lib/checkins";
 import { describe } from "@/lib/mood";
+import { setStill, useStill } from "@/lib/still";
 import CheckIn from "./CheckIn";
 import MoodBadge from "./MoodBadge";
 import { LEVEL_ICONS } from "./moodIcons";
@@ -19,6 +20,7 @@ export default function ProfileView() {
   // them only once React has taken over (tests wait for it too).
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [updating, setUpdating] = useState(false);
+  const still = useStill();
 
   if (!hydrated) return <div className={styles.profile} data-testid="profile" data-hydrated="false" />;
 
@@ -87,6 +89,32 @@ export default function ProfileView() {
             );
           })}
         </ol>
+      </section>
+
+      <section className={styles.card} aria-labelledby="settings-heading">
+        <h2 id="settings-heading" className={styles.cardHeading}>
+          Settings
+        </h2>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={still}
+          aria-labelledby="still-label"
+          aria-describedby="still-hint"
+          className={styles.setting}
+          data-testid="still-switch"
+          onClick={() => setStill(!still)}
+        >
+          <span className={styles.settingText}>
+            <span id="still-label" className={styles.settingLabel}>
+              Pause moving background
+            </span>
+            <span id="still-hint" className={styles.settingHint}>
+              Holds the waves and the glow around the quote button still.
+            </span>
+          </span>
+          <span className={styles.switch} aria-hidden="true" />
+        </button>
       </section>
 
       <p className={styles.note}>Sign-in is coming later. Your check-ins stay on this device.</p>
