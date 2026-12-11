@@ -6,19 +6,24 @@ import WaveBackground from "@/components/WaveBackground";
 import "./liftkit-spacing.css";
 import "./globals.css";
 
+// Italic faces are loaded too: work titles and journal excerpts are italic,
+// and a browser-slanted upright face looks wrong.
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 const lora = Lora({
   variable: "--font-serif",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  fallback: ["Georgia", "serif"],
 });
 
 export const metadata: Metadata = {
   title: "MoodLift",
-  description: "Quotes to lift how you're feeling.",
+  description: "Uplifting quotes, a private journal and a daily mood check-in.",
 };
 
 export const viewport: Viewport = {
@@ -28,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${lora.variable}`}>
+    <html lang="en-GB" className={`${inter.variable} ${lora.variable}`}>
       <body>
         {/* Shared by every page, so kept-alive routes don't each run a canvas. */}
         <WaveBackground />

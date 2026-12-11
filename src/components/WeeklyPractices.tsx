@@ -44,7 +44,7 @@ export default function WeeklyPractices({ week, today }: { week: string; today: 
             type="button"
             className={styles.day}
             aria-pressed={i === picked}
-            aria-label={`${longDay.format(date)}${done.includes(i) ? ", done" : ""}${i > today ? ", locked" : ""}`}
+            aria-label={`${longDay.format(date)}${i === today ? ", today" : ""}${done.includes(i) ? ", done" : ""}${i > today ? ", locked" : ""}`}
             data-today={i === today || undefined}
             data-done={done.includes(i) || undefined}
             data-testid={`practice-day-${i}`}

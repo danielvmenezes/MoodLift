@@ -172,7 +172,7 @@ test.describe("Week page", () => {
     await openWeek(page);
     const label = page.getByTestId("breathe-label");
     const orb = page.getByTestId("breathe-orb");
-    await expect(page.getByTestId("breathe-count")).toHaveText("None yet this week");
+    await expect(page.getByTestId("breathe-count")).toHaveText("No sessions yet this week");
 
     await page.getByTestId("breathe-start").click();
     await expect(label).toContainText("Breathe in");
@@ -186,13 +186,13 @@ test.describe("Week page", () => {
     // Stop cancels without counting.
     await page.getByRole("button", { name: "Stop" }).click();
     await expect(orb).toHaveAttribute("data-phase", "idle");
-    await expect(page.getByTestId("breathe-count")).toHaveText("None yet this week");
+    await expect(page.getByTestId("breathe-count")).toHaveText("No sessions yet this week");
 
     await page.getByTestId("breathe-start").click();
     await page.clock.runFor(65_000);
     await expect(label).toHaveText("Nice. One minute of calm.");
-    await expect(page.getByTestId("breathe-count")).toHaveText("1 this week");
-    await expect(page.getByTestId("breathe-start")).toHaveText("Again");
+    await expect(page.getByTestId("breathe-count")).toHaveText("1 session this week");
+    await expect(page.getByTestId("breathe-start")).toHaveText("Breathe again");
   });
 
   test("keeps the orb still when motion is reduced", async ({ page }) => {
@@ -239,7 +239,7 @@ test.describe("Week page", () => {
     await expect(page.getByTestId("recap-practices")).toHaveText("1 small thing done");
     const days = page.getByTestId("recap").getByRole("listitem").filter({ has: page.locator("svg") });
     await expect(days).toHaveCount(2);
-    await expect(page.getByLabel("Monday: Low · Anxious")).toBeVisible();
+    await expect(page.getByTestId("recap").getByText("Monday: Low · Anxious")).toBeAttached();
 
     await page.getByTestId("recap-entries").click();
     await expect(page).toHaveURL(/\/journal$/);

@@ -20,6 +20,7 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
   useLayoutEffect(() => () => setWriting(false), []);
   const saved = useToast();
   const copied = useToast();
+  const [copyMessage, setCopyMessage] = useState("Copied to clipboard");
   // The countdown depends on the viewer's clock, so it waits for hydration.
   const left = useSyncExternalStore(noSubscribe, () => daysLeft(new Date()), () => null);
 
@@ -33,20 +34,23 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
       }
       return;
     }
+    saved.set(false);
     try {
       await navigator.clipboard.writeText(text);
-      saved.set(false);
-      copied.set(true);
+      setCopyMessage("Copied to clipboard");
     } catch {
-      // Clipboard blocked: nothing we can do quietly.
+      setCopyMessage("Couldn’t copy. Select the quote to copy it instead.");
     }
+    copied.set(true);
   };
 
   return (
     <section className={styles.hero} aria-labelledby="week-quote-heading" data-testid="week-quote">
-      <p id="week-quote-heading" className={styles.eyebrow}>
-        Quote of the week <span aria-hidden="true">·</span> <span className={styles.range}>{weekRange(week)}</span>
-      </p>
+      <h2 id="week-quote-heading" className={`${styles.eyebrow} ${styles.heroEyebrow}`}>
+        <span>Quote of the week</span>
+        <span className="sr-only">, </span>
+        <span className={styles.range}>{weekRange(week)}</span>
+      </h2>
 
       <figure className={styles.heroFigure}>
         <blockquote className={styles.heroQuote} data-testid="week-quote-text">
@@ -80,7 +84,7 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
             setWriting(true);
           }}
         >
-          <NotebookPen size={18} strokeWidth={2} aria-hidden="true" />
+          <NotebookPen size={18} strokeWidth={2.25} absoluteStrokeWidth aria-hidden="true" />
           Journal about it
         </button>
         <button
@@ -90,7 +94,7 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
           data-testid="week-share"
           onClick={share}
         >
-          <Share2 size={20} strokeWidth={2} aria-hidden="true" />
+          <Share2 size={20} strokeWidth={2.25} absoluteStrokeWidth aria-hidden="true" />
         </button>
       </div>
 
@@ -108,14 +112,14 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
           saved.set(true);
         }}
       />
-      <Toast shown={saved.shown} testId="journal-saved-toast">
+      <Toast toast={saved} testId="journal-saved-toast">
         Saved to your journal
         <Link href="/journal" className={toastLinkClass}>
-          View
+          View journal
         </Link>
       </Toast>
-      <Toast shown={copied.shown} testId="copied-toast">
-        Copied to clipboard
+      <Toast toast={copied} testId="copied-toast">
+        {copyMessage}
       </Toast>
     </section>
   );

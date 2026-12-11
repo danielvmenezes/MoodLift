@@ -124,7 +124,7 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
             <h2 id={headingId} className={styles.heading} tabIndex={-1} data-step-heading>
               How are you feeling today?
             </h2>
-            <div className={styles.levels} role="radiogroup" aria-labelledby={headingId}>
+            <div className={styles.levels} role="group" aria-labelledby={headingId}>
               {LEVELS.map((id) => {
                 const Icon = LEVEL_ICONS[id];
                 const selected = level === id;
@@ -132,15 +132,14 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
                   <button
                     key={id}
                     type="button"
-                    role="radio"
-                    aria-checked={selected}
+                    aria-pressed={selected}
                     className={styles.tile}
                     data-level={id}
                     data-testid={`level-${id}`}
                     onClick={() => pickLevel(id)}
                   >
                     <span className={styles.tileIcon}>
-                      <Icon size={26} strokeWidth={2} aria-hidden="true" />
+                      <Icon size={26} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
                     </span>
                     <span className={styles.tileLabel}>{LEVEL_NAMES[id]}</span>
                     {selected && <Check className={styles.tick} size={20} strokeWidth={3} aria-hidden="true" />}
@@ -174,7 +173,7 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
                   >
                     {Icon && (
                       <span className={styles.tileIcon}>
-                        <Icon size={24} strokeWidth={2} aria-hidden="true" />
+                        <Icon size={24} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
                       </span>
                     )}
                     <span className={styles.tileLabel}>{reason.label}</span>
@@ -192,7 +191,7 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
               const Icon = LEVEL_ICONS[result.level];
               return (
                 <span className={styles.doneIcon} data-level={result.level}>
-                  <Icon size={56} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={56} strokeWidth={2.5} absoluteStrokeWidth aria-hidden="true" />
                 </span>
               );
             })()}

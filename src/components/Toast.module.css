@@ -43,8 +43,10 @@
   text-decoration: none;
 }
 
-.link:hover {
-  background: rgba(var(--accent-rgb), 0.28);
+@media (hover: hover) {
+  .link:hover {
+    background: rgba(var(--accent-rgb), 0.28);
+  }
 }
 
 .link:focus-visible {
@@ -58,11 +60,5 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
   }
 }

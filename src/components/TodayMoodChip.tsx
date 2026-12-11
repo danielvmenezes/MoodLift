@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { latestToday, useCheckins } from "@/lib/checkins";
+import { describe } from "@/lib/mood";
 import MoodBadge from "./MoodBadge";
 import styles from "./TodayMoodChip.module.css";
 
@@ -13,7 +14,13 @@ export default function TodayMoodChip() {
   // Profile already shows it, large.
   if (!latest || pathname === "/profile") return null;
   return (
-    <Link href="/profile" className={styles.chip} aria-label="Today’s mood, update on Profile" data-testid="mood-chip">
+    <Link
+      href="/profile"
+      className={styles.chip}
+      title={`${describe(latest.level, latest.mood)}. Update it on Profile`}
+      data-testid="mood-chip"
+    >
+      <span className="sr-only">Today’s mood: </span>
       <MoodBadge level={latest.level} mood={latest.mood} />
     </Link>
   );

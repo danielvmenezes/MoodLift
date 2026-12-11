@@ -144,6 +144,8 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
   // Every next/undo changes the history length, so it identifies each change.
   const change = history.length;
   const { cardRef, areaRef, quoteRef } = useFitQuote(change);
+  // Only announce quotes the person asked for, not the first one on load.
+  const [announce, setAnnounce] = useState(false);
   const [writing, setWriting] = useState(false);
   // Leaving the page (it's kept alive, hidden) closes the sheet.
   useLayoutEffect(() => () => setWriting(false), []);
@@ -160,7 +162,6 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
             <blockquote
               ref={quoteRef}
               className={styles.quote}
-              aria-live={placeholder ? undefined : "polite"}
               data-testid={testId("quote-text")}
             >
               {quote && quoted(quote.text, quote.form)}
@@ -168,9 +169,20 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
           </div>
           <figcaption className={styles.credit} data-testid={testId("quote-credit")}>
             {quote && <span className={styles.author}>{quote.author}</span>}
-            {quote?.work && <span className={styles.work}>, {quote.work}</span>}
+            {quote?.work && (
+              <span className={styles.work} title={quote.work}>
+                , {quote.work}
+              </span>
+            )}
           </figcaption>
         </div>
+        {/* The quote above is remounted per change, so announce from a region
+            that stays put, and include who said it. */}
+        {!placeholder && (
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {quote && announce ? `${quoted(quote.text, quote.form)} ${quote.author}` : ""}
+          </p>
+        )}
       </figure>
 
       <button
@@ -187,7 +199,7 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
           setWriting(true);
         }}
       >
-        <NotebookPen size={18} strokeWidth={2} aria-hidden="true" />
+        <NotebookPen size={18} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
         Journal
       </button>
 
@@ -200,7 +212,10 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
           disabled={history.length === 0}
           onPointerMove={trackLight}
           onPointerDown={trackLight}
-          onClick={() => dispatch({ type: "undo" })}
+          onClick={() => {
+            setAnnounce(true);
+            dispatch({ type: "undo" });
+          }}
         >
           <Undo2 size={22} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -212,9 +227,13 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
           data-testid={testId("next-quote-button")}
           onPointerMove={trackLight}
           onPointerDown={trackLight}
-          onClick={() => dispatch({ type: "next" })}
+          onClick={() => {
+            setAnnounce(true);
+            dispatch({ type: "next" });
+          }}
         >
           <span className={styles.halo} aria-hidden="true" />
+          <span className={styles.press} aria-hidden="true" />
         </button>
       </div>
 
@@ -229,10 +248,10 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
               setSaved(true);
             }}
           />
-          <Toast shown={saved.shown} testId="journal-saved-toast">
+          <Toast toast={saved} testId="journal-saved-toast">
             Saved to your journal
             <Link href="/journal" className={toastLinkClass}>
-              View
+              View journal
             </Link>
           </Toast>
         </>

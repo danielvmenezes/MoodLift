@@ -17,12 +17,12 @@ import styles from "./JournalView.module.css";
 /** "Today, 9:14 pm", "Yesterday, 8:02 am", "Mon 8 Dec, 7:30 pm" (year added when it isn't this one). */
 function formatWhen(iso: string, now = new Date()) {
   const date = new Date(iso);
-  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const time = date.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
   if (days === 0) return `Today, ${time}`;
   if (days === 1) return `Yesterday, ${time}`;
-  const day = date.toLocaleDateString(undefined, {
+  const day = date.toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -33,7 +33,7 @@ function formatWhen(iso: string, now = new Date()) {
 
 type Mode = "view" | "edit" | "confirm-delete";
 
-function Entry({ entry }: { entry: JournalEntry }) {
+function Entry({ entry, onLastDeleted }: { entry: JournalEntry; onLastDeleted: () => void }) {
   const [mode, setMode] = useState<Mode>("view");
   const [text, setText] = useState(entry.text);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -65,17 +65,32 @@ function Entry({ entry }: { entry: JournalEntry }) {
             <time dateTime={entry.createdAt}>{when}</time>
             {entry.updatedAt && <span data-testid="journal-edited"> · Edited</span>}
           </p>
+          {/* Each state gets its own key so the trash button is replaced, not
+              reused as "Delete", and Keep takes its place under the pointer:
+              a double click or a second Enter can't confirm by accident. */}
           {mode === "confirm-delete" ? (
-            <span className={styles.actions}>
+            <span key="confirm" className={styles.actions} role="group" aria-labelledby={`confirm-${entry.id}`}>
+              <button
+                type="button"
+                className={styles.delete}
+                onClick={(event) => {
+                  // Move focus to a neighbour before this entry disappears.
+                  const item = event.currentTarget.closest("li");
+                  const next = item?.nextElementSibling ?? item?.previousElementSibling;
+                  const target = next?.querySelector<HTMLButtonElement>("button");
+                  if (target) target.focus();
+                  else onLastDeleted();
+                  deleteEntry(entry.id);
+                }}
+              >
+                Delete
+              </button>
               <button type="button" className={styles.keep} autoFocus onClick={() => setMode("view")}>
                 Keep
               </button>
-              <button type="button" className={styles.delete} onClick={() => deleteEntry(entry.id)}>
-                Delete
-              </button>
             </span>
           ) : mode === "view" ? (
-            <span className={styles.actions}>
+            <span key="view" className={styles.actions}>
               <button
                 ref={editButton}
                 type="button"
@@ -99,6 +114,12 @@ function Entry({ entry }: { entry: JournalEntry }) {
             </span>
           ) : null}
         </header>
+
+        {mode === "confirm-delete" && (
+          <p className={styles.confirm} id={`confirm-${entry.id}`}>
+            Delete this entry? You can’t undo this.
+          </p>
+        )}
 
         <QuoteExcerpt quote={entry.quote} />
 
@@ -138,6 +159,16 @@ export default function JournalView() {
   const entries = useJournalEntries();
   // False in the server HTML, true once React has taken over (tests wait for it).
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const emptyLink = useRef<HTMLAnchorElement>(null);
+  const focusEmpty = useRef(false);
+
+  // Deleting the last entry removes the focused button; land on the empty state.
+  useEffect(() => {
+    if (entries.length === 0 && focusEmpty.current) {
+      focusEmpty.current = false;
+      emptyLink.current?.focus();
+    }
+  }, [entries.length]);
 
   return (
     <div className={styles.journal} data-testid="journal-list" data-hydrated={hydrated}>
@@ -147,16 +178,16 @@ export default function JournalView() {
         <div className={styles.empty} data-testid="journal-empty">
           <NotebookPen size={28} strokeWidth={1.75} aria-hidden="true" />
           <p>
-            No entries yet. Tap <strong>Journal</strong> under a quote to write about it.
+            No entries yet. Choose <strong>Journal</strong> under any quote to write about it.
           </p>
-          <Link href="/" className={styles.emptyLink}>
+          <Link ref={emptyLink} href="/" className={styles.emptyLink}>
             Go to quotes
           </Link>
         </div>
       ) : (
         <ol className={styles.list} aria-label="Journal entries">
           {entries.map((entry) => (
-            <Entry key={entry.id} entry={entry} />
+            <Entry key={entry.id} entry={entry} onLastDeleted={() => (focusEmpty.current = true)} />
           ))}
         </ol>
       )}

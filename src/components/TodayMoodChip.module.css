@@ -4,6 +4,7 @@
   max-width: 60%;
   height: 34px;
   padding: 0 var(--lk-size-md) 0 var(--lk-size-sm);
+  border: 1px solid transparent; /* shows in forced-colors mode */
   border-radius: 100px;
   background: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -15,8 +16,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.chip:hover {
-  background: rgba(255, 255, 255, 0.1);
+@media (hover: hover) {
+  .chip:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 .chip:focus-visible {
