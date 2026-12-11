@@ -43,10 +43,12 @@ export default function WeekRecap({ week, today }: { week: string; today: number
               data-level={checkin?.level}
               data-today={i === today || undefined}
               data-later={i > today || undefined}
-              aria-label={`${longDay.format(date)}: ${checkin ? describe(checkin.level, checkin.mood) : "no check-in"}`}
             >
+              <span className="sr-only">
+                {`${longDay.format(date)}${i === today ? " (today)" : ""}: ${checkin ? describe(checkin.level, checkin.mood) : "no check-in"}`}
+              </span>
               <span className={styles.recapIcon} aria-hidden="true">
-                {Icon ? <Icon size={18} strokeWidth={2.25} /> : <span className={styles.recapDot} />}
+                {Icon ? <Icon size={18} strokeWidth={2} absoluteStrokeWidth /> : <span className={styles.recapDot} />}
               </span>
               <span className={styles.dayLetter} aria-hidden="true">
                 {letter.format(date)}

@@ -81,11 +81,11 @@ export default function Breathe({ week }: { week: string }) {
           </button>
         ) : (
           <button type="button" className={styles.primary} onClick={start} data-testid="breathe-start">
-            {status === "done" ? "Again" : "Start"}
+            {status === "done" ? "Breathe again" : "Start"}
           </button>
         )}
         <p className={styles.meta} data-testid="breathe-count">
-          {sessions === 0 ? "None yet this week" : `${sessions} this week`}
+          {sessions === 0 ? "No sessions yet this week" : `${sessions} ${sessions === 1 ? "session" : "sessions"} this week`}
         </p>
       </div>
     </section>
