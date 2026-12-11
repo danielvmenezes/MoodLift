@@ -36,6 +36,11 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   --glass-shadow-control: 0 12px 30px rgba(0, 0, 0, 0.35);
 
+  /* Dark band behind the focus ring on controls that sit straight on the
+     wave: the 2px ring at a 5px offset lies inside it, so it keeps its
+     contrast over the brightest part of the wave. */
+  --focus-halo: 0 0 0 9px rgba(2, 10, 11, 0.6);
+
   /* Clear liquid glass (controls) */
   --glass-fill: rgba(255, 255, 255, 0.06);
   --glass-blur: blur(16px) saturate(180%) brightness(1.12);

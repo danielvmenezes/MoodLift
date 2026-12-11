@@ -235,7 +235,7 @@
 }
 
 /* Right-to-left: the knob travels the other way. */
-.setting[aria-checked="true"]:dir(rtl) .switch::after {
+:global([dir="rtl"]) .setting[aria-checked="true"] .switch::after {
   transform: translateX(-20px);
 }
 

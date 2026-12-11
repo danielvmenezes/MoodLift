@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Lock } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { MOOD_NAMES } from "@/lib/mood";
 import { togglePractice, usePracticeTicks, weekPractices } from "@/lib/practices";
 import { weekDays } from "@/lib/week";
@@ -34,7 +34,7 @@ export default function WeeklyPractices({ week, today }: { week: string; today: 
         </p>
       </div>
       <div className={styles.progress} aria-hidden="true">
-        <span style={{ width: `${(done.length / 7) * 100}%` }} />
+        <span style={{ "--progress": done.length / 7 } as CSSProperties} />
       </div>
 
       <div className={styles.days} role="group" aria-label="Days this week">
