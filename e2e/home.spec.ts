@@ -78,14 +78,15 @@ test.describe("Main quote page", () => {
     await expect(undo).toBeDisabled();
   });
 
-  test("bottom navigation shows Profile, Quotes, Journal with Quotes current", async ({ page }) => {
+  test("bottom navigation shows Profile, Quotes, Week, Journal with Quotes current", async ({ page }) => {
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole("link")).toHaveText(["Profile", "Quotes", "Journal"]);
+    await expect(nav.getByRole("link")).toHaveText(["Profile", "Quotes", "Week", "Journal"]);
     await expect(nav.getByRole("link", { name: "Quotes" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/profile");
     await expect(nav.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");
-    await expect(nav.locator("svg")).toHaveCount(3);
+    await expect(nav.getByRole("link", { name: "Week" })).toHaveAttribute("href", "/week");
+    await expect(nav.locator("svg")).toHaveCount(4);
 
     // Floats at the bottom, centred, inside the viewport.
     const box = (await nav.boundingBox())!;

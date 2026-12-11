@@ -1,0 +1,122 @@
+"use client";
+
+import { NotebookPen, Share2 } from "lucide-react";
+import Link from "next/link";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { MOOD_NAMES } from "@/lib/mood";
+import { quoted } from "@/lib/quote-marks";
+import { daysLeft, weekRange } from "@/lib/week";
+import type { WeeklyQuote } from "@/lib/weekly-quote";
+import JournalSheet from "./JournalSheet";
+import { Toast, toastLinkClass, useToast } from "./Toast";
+import styles from "./Week.module.css";
+
+const noSubscribe = () => () => {};
+
+/** The quote everyone gets this week, with ways to sit with it a while. */
+export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: string }) {
+  const [writing, setWriting] = useState(false);
+  // Leaving the page (it's kept alive, hidden) closes the sheet.
+  useLayoutEffect(() => () => setWriting(false), []);
+  const saved = useToast();
+  const copied = useToast();
+  // The countdown depends on the viewer's clock, so it waits for hydration.
+  const left = useSyncExternalStore(noSubscribe, () => daysLeft(new Date()), () => null);
+
+  const share = async () => {
+    const text = `${quoted(quote.text, quote.form)}\n— ${quote.author}${quote.work ? `, ${quote.work}` : ""}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+      } catch {
+        // Dismissed the share sheet: nothing to do.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      saved.set(false);
+      copied.set(true);
+    } catch {
+      // Clipboard blocked: nothing we can do quietly.
+    }
+  };
+
+  return (
+    <section className={styles.hero} aria-labelledby="week-quote-heading" data-testid="week-quote">
+      <p id="week-quote-heading" className={styles.eyebrow}>
+        Quote of the week <span aria-hidden="true">·</span> <span className={styles.range}>{weekRange(week)}</span>
+      </p>
+
+      <figure className={styles.heroFigure}>
+        <blockquote className={styles.heroQuote} data-testid="week-quote-text">
+          {quoted(quote.text, quote.form)}
+        </blockquote>
+        <figcaption className={styles.heroCredit} data-testid="week-quote-credit">
+          {quote.author}
+          {quote.work && <span className={styles.work}>, {quote.work}</span>}
+        </figcaption>
+      </figure>
+
+      {quote.moods.length > 0 && (
+        <p className={styles.helps} data-testid="week-quote-moods">
+          <span className={styles.helpsLabel}>Helps when you feel</span>
+          {quote.moods.map((m) => (
+            <span key={m} className={styles.chip}>
+              {MOOD_NAMES[m]}
+            </span>
+          ))}
+        </p>
+      )}
+
+      <div className={styles.heroActions}>
+        <button
+          type="button"
+          className={styles.primary}
+          aria-haspopup="dialog"
+          data-testid="week-journal"
+          onClick={() => {
+            saved.set(false);
+            setWriting(true);
+          }}
+        >
+          <NotebookPen size={18} strokeWidth={2} aria-hidden="true" />
+          Journal about it
+        </button>
+        <button
+          type="button"
+          className={`${styles.secondary} ${styles.iconOnly}`}
+          aria-label="Share this quote"
+          data-testid="week-share"
+          onClick={share}
+        >
+          <Share2 size={20} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+
+      <p className={styles.meta} data-testid="week-countdown">
+        {left === null ? " " : left === 1 ? "A new quote tomorrow" : `A new quote in ${left} days`}
+      </p>
+
+      <JournalSheet
+        quote={quote}
+        open={writing}
+        onClose={() => setWriting(false)}
+        onSaved={() => {
+          setWriting(false);
+          copied.set(false);
+          saved.set(true);
+        }}
+      />
+      <Toast shown={saved.shown} testId="journal-saved-toast">
+        Saved to your journal
+        <Link href="/journal" className={toastLinkClass}>
+          View
+        </Link>
+      </Toast>
+      <Toast shown={copied.shown} testId="copied-toast">
+        Copied to clipboard
+      </Toast>
+    </section>
+  );
+}
