@@ -1,8 +1,10 @@
 "use client";
 
-import { BookOpen, Undo2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useReducer, useRef, type PointerEvent } from "react";
+import { NotebookPen, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent } from "react";
 import { fetchRandomQuotes, shuffledFallback, type Quote } from "@/lib/quotes";
+import JournalSheet from "./JournalSheet";
 import styles from "./QuoteView.module.css";
 
 type State = {
@@ -128,6 +130,21 @@ function useFitQuote(change: unknown) {
   return { cardRef, areaRef, quoteRef };
 }
 
+const TOAST_MS = 4000;
+
+/** "Saved to your journal", shown briefly after saving an entry. */
+function useSavedToast() {
+  const [shown, set] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => set(false), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [shown]);
+  // Leaving the page (it's kept alive, hidden) dismisses it.
+  useLayoutEffect(() => () => set(false), []);
+  return { shown, set };
+}
+
 /**
  * `initial` is a server-fetched batch: the first is shown, the rest queued.
  * `placeholder` renders the empty card while that batch streams in.
@@ -141,6 +158,11 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
   // Every next/undo changes the history length, so it identifies each change.
   const change = history.length;
   const { cardRef, areaRef, quoteRef } = useFitQuote(change);
+  const [writing, setWriting] = useState(false);
+  // Leaving the page (it's kept alive, hidden) closes the sheet.
+  useLayoutEffect(() => () => setWriting(false), []);
+  const saved = useSavedToast();
+  const setSaved = saved.set;
 
   return (
     // The placeholder is briefly in the DOM next to the real card while it
@@ -176,11 +198,18 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
       <button
         type="button"
         className={styles.journal}
+        aria-label="Journal about this quote"
+        aria-haspopup="dialog"
         data-testid={testId("journal-button")}
+        disabled={!quote}
         onPointerMove={trackLight}
         onPointerDown={trackLight}
+        onClick={() => {
+          setSaved(false);
+          setWriting(true);
+        }}
       >
-        <BookOpen size={18} strokeWidth={2} aria-hidden="true" />
+        <NotebookPen size={18} strokeWidth={2} aria-hidden="true" />
         Journal
       </button>
 
@@ -210,6 +239,30 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
           <span className={styles.halo} aria-hidden="true" />
         </button>
       </div>
+
+      {!placeholder && (
+        <>
+          <JournalSheet
+            quote={quote}
+            open={writing}
+            onClose={() => setWriting(false)}
+            onSaved={() => {
+              setWriting(false);
+              setSaved(true);
+            }}
+          />
+          <div className={styles.toastRegion} role="status">
+            {saved.shown && (
+              <p className={styles.toast} data-testid="journal-saved-toast">
+                Saved to your journal
+                <Link href="/journal" className={styles.toastLink}>
+                  View
+                </Link>
+              </p>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

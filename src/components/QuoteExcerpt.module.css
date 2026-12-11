@@ -1,0 +1,29 @@
+.quote {
+  margin: 0;
+  padding: var(--lk-size-2xs) 0 var(--lk-size-2xs) var(--lk-size-md);
+  border-left: 2px solid rgba(var(--accent-rgb), 0.6);
+}
+
+.text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.verse {
+  white-space: pre-line;
+}
+
+.credit {
+  margin-top: var(--lk-size-2xs);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.work {
+  font-style: italic;
+}

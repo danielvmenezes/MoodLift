@@ -1,0 +1,77 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-xs);
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.input {
+  width: 100%;
+  min-height: 144px;
+  padding: var(--lk-size-sm) var(--lk-size-md);
+  overflow: hidden;
+  resize: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  /* 16px keeps iOS Safari from zooming in on focus. */
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.7);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+}
+
+.counter {
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-muted);
+  transition: color 200ms ease;
+}
+
+.counter[data-level="warn"] {
+  color: #ffd08a;
+}
+
+.counter[data-level="full"] {
+  color: #ffb4a8;
+}
+
+.full {
+  font-weight: 600;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .counter {
+    transition: none;
+  }
+}
