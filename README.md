@@ -50,6 +50,18 @@ The answers become one of the four moods in `public.moods` (`src/lib/mood.ts`):
 
 Check-ins are kept in the browser's `localStorage` for now (`src/lib/checkins.ts`); they'll move to Supabase with sign-in. Quotes aren't filtered by mood yet.
 
+## Week
+
+The Week tab (`/week`) is built around a quote of the week, the same for everyone from Monday to Sunday. `src/lib/weekly-quote.ts` hashes the ISO week (e.g. `2026-W51`) and reads the quote at that position in id order, with its mood tags, so it needs no new tables; the result is cached for days. Offline it falls back to a bundled quote. You can journal about it or share it (the share sheet, or the clipboard where there isn't one).
+
+Below it:
+
+- **One small thing a day:** seven short practices for the week, one per day, spread across the four moods (`src/lib/practices.ts`). Past days can still be ticked off; later days stay locked until they come.
+- **Breathe:** a minute of box breathing (in, hold, out, hold, four seconds each) with a glass orb that grows and shrinks. Under reduced motion the orb stays still and only the words change.
+- **Your week so far:** this week's check-ins, journal entries, breathing sessions and practices.
+
+Ticks and breathing sessions are kept in `localStorage`, like the journal and check-ins.
+
 ## Quotes
 
 Quotes live in the `quotes` table in Supabase (schema in `supabase/migrations/`). Anyone can read it; nothing can write to it through the public API. The page loads a random batch per visit and keeps a queue topped up in the background, so a tap never waits on the network.

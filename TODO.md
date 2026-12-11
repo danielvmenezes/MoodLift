@@ -23,7 +23,7 @@ Track the user's current mood and show a quote suited to it.
 - [x] Profile page with today's mood path and the last 7 days
 - [ ] Interface changes to match the selected mood
 - [ ] Quotes filtered by the selected mood (currently random across all)
-- [x] Wire bottom nav to routes (Profile / Quotes / Journal)
+- [x] Wire bottom nav to routes (Profile / Quotes / Week / Journal)
 - [x] Supabase project + `quotes` table (text, author, work, source, verification, rights, form; moods to come in a join table)
 - [x] Load quotes from Supabase instead of `src/lib/quotes.ts` (bundled quotes kept as offline fallback)
 - [ ] Deploy to Vercel (add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` env vars)
@@ -43,7 +43,8 @@ Track the user's current mood and show a quote suited to it.
 - [ ] Supabase Auth (then move journal entries and check-ins to the database)
 - [ ] Favourite button and a personal saved-quotes area
 - [ ] Community / metrics page (e.g. most-favourited quotes this week)
-- [ ] Quote of the Week: dev-curated, with a fun fact about its origin
+- [x] Week page: quote of the week (picked from the week's date), a small daily practice, box breathing, a weekly recap
+- [ ] Quote of the Week: dev-curated pick (instead of by date), with a fun fact about its origin
 - [ ] Journal
   - [x] Private entry about a quote (the Journal button on the quote page opens this; stored locally until auth)
   - [ ] Optional toggle to share an entry to the community page
