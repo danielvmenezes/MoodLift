@@ -49,15 +49,6 @@
   color: var(--ink);
 }
 
-/* Not built yet: visible so the nav reads as the full app, but inert. */
-.item[aria-disabled="true"] {
-  cursor: default;
-}
-
-.item[aria-disabled="true"]:hover {
-  color: var(--ink-muted);
-}
-
 /* Current tab: a lens of brighter glass, accent-tinted. */
 .item[aria-current="page"] {
   color: var(--accent);
