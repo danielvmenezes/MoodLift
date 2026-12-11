@@ -27,6 +27,8 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
   const [level, setLevel] = useState<Level | null>(null);
   const [reasons, setReasons] = useState<string[]>([]);
   const [result, setResult] = useState<Checkin | null>(null);
+  // Set when Continue/Done is pressed before anything is picked.
+  const [nudge, setNudge] = useState(false);
 
   // Mounted only while open (parents render it conditionally), so every
   // check-in starts fresh.
@@ -54,6 +56,7 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
   }, [step, onClose]);
 
   const go = (next: Step, backwards = false) => {
+    setNudge(false);
     setBack(backwards);
     setStep(next);
   };
@@ -211,12 +214,25 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
             <button
               type="button"
               className={styles.continue}
-              disabled={!canContinue}
+              // Not `disabled`: it stays reachable, and pressing it says what's missing.
+              aria-disabled={!canContinue}
+              aria-describedby={`${headingId}-nudge`}
               data-testid="checkin-continue"
-              onClick={() => (step === 1 ? go(2) : finish())}
+              onClick={() => {
+                if (!canContinue) {
+                  setNudge(true);
+                  ref.current?.querySelector<HTMLElement>('[role="group"] button')?.focus();
+                  return;
+                }
+                if (step === 1) go(2);
+                else finish();
+              }}
             >
               {step === 1 ? "Continue" : "Done"}
             </button>
+            <p id={`${headingId}-nudge`} className={styles.nudge} role="status" data-testid="checkin-nudge">
+              {nudge && !canContinue ? (step === 1 ? "Pick how you’re feeling to continue." : "Pick at least one to continue.") : ""}
+            </p>
           </div>
         )}
       </div>

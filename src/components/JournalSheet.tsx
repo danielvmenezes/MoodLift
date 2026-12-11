@@ -56,6 +56,8 @@ export default function JournalSheet({
         className={styles.body}
         onSubmit={(event) => {
           event.preventDefault();
+          // Save stays pressable when empty; it just puts you in the text box.
+          if (isBlank(text)) return event.currentTarget.querySelector("textarea")?.focus();
           if (!quote || !addEntry(quote, text)) return;
           clearDraft();
           onSaved();
@@ -75,7 +77,7 @@ export default function JournalSheet({
 
         <EntryText value={text} onChange={(next) => quote && updateDraft(quote.id, next)} />
 
-        <button type="submit" className={styles.save} disabled={isBlank(text)} data-testid="journal-save">
+        <button type="submit" className={styles.save} aria-disabled={isBlank(text)} data-testid="journal-save">
           Save to journal
         </button>
       </form>

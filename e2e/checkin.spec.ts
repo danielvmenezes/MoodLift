@@ -28,6 +28,11 @@ test("opens on the first visit of the day and walks through both screens", async
   await expect(page.getByRole("heading", { name: "How are you feeling today?" })).toBeVisible();
   await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
   await expect(continueButton(page)).toBeDisabled();
+  // Still reachable: pressing it early says what's missing and moves to the choices.
+  await continueButton(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("checkin-nudge")).toHaveText("Pick how you’re feeling to continue.");
+  await expect(page.getByTestId("level-great")).toBeFocused();
 
   await page.getByTestId("level-low").click();
   await expect(page.getByTestId("level-low")).toHaveAttribute("aria-pressed", "true");
