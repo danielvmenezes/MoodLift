@@ -13,7 +13,6 @@
   --ink: #f4fbfb;
   --ink-muted: rgba(244, 251, 251, 0.72);
   --accent: #3ee6e6;
-  --accent-rgb: 62, 230, 230;
   /* Solid accent buttons: the pressable edge below them and their label. */
   --accent-edge: #1b9a9a;
   --on-accent: #03201f;
@@ -21,6 +20,21 @@
   --danger-text: #ffb4a8;
   --danger-bg: rgba(255, 120, 100, 0.2);
   --warning-text: #ffb27a;
+
+  /* Tints of white on the dark surfaces: fills from faint to strong, and
+     borders. --border-control is the only edge some controls have, so it
+     keeps 3:1 against the card. */
+  --fill-faint: rgba(255, 255, 255, 0.03);
+  --fill-subtle: rgba(255, 255, 255, 0.06);
+  --fill-raised: rgba(255, 255, 255, 0.1);
+  --fill-strong: rgba(255, 255, 255, 0.16);
+  --fill-mark: rgba(255, 255, 255, 0.25);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-control: rgba(255, 255, 255, 0.45);
+
+  /* Glass control lighting, shared by the pill, undo, nav, chip and toast. */
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --glass-shadow-control: 0 12px 30px rgba(0, 0, 0, 0.35);
 
   /* Clear liquid glass (controls) */
   --glass-fill: rgba(255, 255, 255, 0.06);
@@ -32,6 +46,29 @@
   --frost-blur: blur(28px) saturate(170%);
 
   --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+
+  /* Surfaces that sit over everything: more opaque than the frosted cards. */
+  --toast-fill: rgba(10, 34, 36, 0.92);
+  --sheet-fill: linear-gradient(160deg, rgba(18, 56, 58, 0.92), rgba(6, 22, 24, 0.95));
+  --sheet-solid: rgb(9, 33, 35); /* opaque base under the sheet's sticky Save */
+  --overlay-fill: linear-gradient(to bottom, #082022, #0b2a2c); /* full-screen check-in */
+
+  /* Type scale (rem, so it follows the reader's browser text size). The quote
+     card's own sizes stay in px: its fitting and layout tests depend on them. */
+  --text-caption: 0.75rem; /* 12 */
+  --text-small: 0.8125rem; /* 13 */
+  --text-label: 0.875rem; /* 14 */
+  --text-body-sm: 0.9375rem; /* 15 */
+  --text-body: 1rem; /* 16 */
+  --text-body-lg: 1.0625rem; /* 17 */
+  --text-title-sm: 1.125rem; /* 18 */
+  --text-title: 1.25rem; /* 20 */
+  --text-heading: 1.5rem; /* 24 */
+  --text-heading-lg: 1.625rem; /* 26 */
+  --text-brand: 1.75rem; /* 28 */
+  --text-display: 2rem; /* 32 */
+  --text-page: 2.125rem; /* 34 */
+  --text-page-lg: 2.5rem; /* 40 */
 
   /* Floating bottom nav geometry, shared with pages that must clear it. */
   --nav-height: 64px;
@@ -46,7 +83,6 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
 }
 
 /* Keyboard focus and in-page jumps stop above the floating nav, not under it. */
@@ -87,6 +123,8 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass-fill: rgba(30, 70, 72, 0.96);
+    --toast-fill: rgb(10, 34, 36);
+    --sheet-fill: rgb(12, 38, 40);
     --frost-fill: rgba(12, 38, 40, 0.97);
     --glass-blur: none;
     --frost-blur: none;
@@ -100,4 +138,22 @@ body {
   --level-okay: #c3d3d4;
   --level-low: #9fc2ee;
   --level-rough: #c7b0f0;
+}
+
+/* Anything marked with a level passes its tint down as --level; components
+   colour their icon with var(--level, var(--level-okay)). */
+[data-level="great"] {
+  --level: var(--level-great);
+}
+
+[data-level="good"] {
+  --level: var(--level-good);
+}
+
+[data-level="low"] {
+  --level: var(--level-low);
+}
+
+[data-level="rough"] {
+  --level: var(--level-rough);
 }

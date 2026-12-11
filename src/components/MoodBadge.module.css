@@ -9,23 +9,7 @@
 
 .icon {
   flex: none;
-  color: var(--level-okay);
-}
-
-.badge[data-level="great"] .icon {
-  color: var(--level-great);
-}
-
-.badge[data-level="good"] .icon {
-  color: var(--level-good);
-}
-
-.badge[data-level="low"] .icon {
-  color: var(--level-low);
-}
-
-.badge[data-level="rough"] .icon {
-  color: var(--level-rough);
+  color: var(--level, var(--level-okay));
 }
 
 .text {
@@ -36,13 +20,13 @@
 }
 
 .sm {
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 
 .lg {
   gap: var(--lk-size-md);
-  font-size: 24px;
+  font-size: var(--text-heading);
   font-weight: 600;
 }
 

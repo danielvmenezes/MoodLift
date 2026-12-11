@@ -35,7 +35,7 @@
 .cardHeading,
 .eyebrow {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -44,7 +44,7 @@
 
 .cardLead {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   line-height: 1.5;
   text-wrap: pretty;
   color: var(--ink-muted);
@@ -52,7 +52,7 @@
 
 .meta {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
@@ -69,7 +69,7 @@
   padding: 0 var(--lk-size-lg);
   border-radius: 16px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 700;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -87,20 +87,25 @@
   color: var(--on-accent);
 }
 
+/* A leading icon carries its own side bearing: pull that side in a touch. */
+.primary:has(> svg:first-child) {
+  padding-inline-start: calc(var(--lk-size-lg) - 2px);
+}
+
 .primary:active {
   transform: translateY(5px);
   box-shadow: 0 0 0 var(--accent-edge);
 }
 
 .secondary {
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--border-subtle);
+  background: var(--fill-subtle);
   color: var(--ink);
 }
 
 @media (hover: hover) {
   .secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--fill-raised);
   }
 }
 
@@ -125,7 +130,7 @@
   text-align: center;
   /* A cyan glow from the top, so it reads as the page's centrepiece. */
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(var(--accent-rgb), 0.14), transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
     var(--frost-fill);
 }
 
@@ -161,7 +166,7 @@
 .heroQuote {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: var(--text-heading-lg);
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
@@ -171,7 +176,7 @@
 }
 
 .heroCredit {
-  font-size: 14px;
+  font-size: var(--text-label);
   color: var(--ink-muted);
 }
 
@@ -189,15 +194,15 @@
 }
 
 .helpsLabel {
-  font-size: 13px;
+  font-size: var(--text-small);
   color: var(--ink-muted);
 }
 
 .chip {
   padding: var(--lk-size-3xs) var(--lk-size-sm);
   border-radius: 100px;
-  background: rgba(var(--accent-rgb), 0.14);
-  font-size: 13px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--ink);
 }
@@ -218,7 +223,7 @@
 
 @media (min-width: 768px) {
   .heroQuote {
-    font-size: 32px;
+    font-size: var(--text-display);
   }
 }
 
@@ -226,7 +231,7 @@
 .progress {
   height: 8px;
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--fill-raised);
   overflow: hidden;
 }
 
@@ -262,18 +267,18 @@
 
 @media (hover: hover) {
   .day:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--fill-subtle);
   }
 }
 
 .day[aria-pressed="true"] {
-  border-color: rgba(var(--accent-rgb), 0.85);
-  background: rgba(var(--accent-rgb), 0.1);
+  border-color: color-mix(in srgb, var(--accent) 85%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--ink);
 }
 
 .dayLetter {
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 
@@ -283,14 +288,14 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 13px;
+  background: var(--fill-subtle);
+  font-size: var(--text-small);
   font-weight: 700;
   color: var(--ink);
 }
 
 .day[data-today] .dayMark {
-  box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.6);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .day[data-done] .dayMark {
@@ -311,13 +316,13 @@
   align-items: baseline;
   gap: var(--lk-size-2xs) var(--lk-size-sm);
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   color: var(--ink);
 }
 
 .practiceMood {
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 500;
   color: var(--ink-muted);
 }
@@ -325,7 +330,7 @@
 .practiceText {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: var(--text-title);
   line-height: 1.4;
   text-wrap: pretty;
   color: var(--ink);
@@ -336,7 +341,7 @@
   align-items: center;
   gap: var(--lk-size-xs);
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   color: var(--ink-muted);
 }
 
@@ -347,15 +352,15 @@
   gap: var(--lk-size-sm);
   min-height: 56px;
   padding: var(--lk-size-xs) var(--lk-size-md);
-  border: 2px solid rgba(255, 255, 255, 0.14);
+  border: 2px solid var(--border-subtle);
   border-bottom-width: 5px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--fill-subtle);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 700;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -366,7 +371,7 @@
 
 @media (hover: hover) {
   .tile:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--fill-raised);
   }
 }
 
@@ -377,8 +382,8 @@
 }
 
 .tile[aria-pressed="true"] {
-  border-color: rgba(var(--accent-rgb), 0.85);
-  background: rgba(var(--accent-rgb), 0.13);
+  border-color: color-mix(in srgb, var(--accent) 85%, transparent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 .tileCheck {
@@ -387,7 +392,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid var(--border-control);
   border-radius: 9px;
 }
 
@@ -421,14 +426,14 @@
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.14), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.16), transparent 70%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
     var(--glass-fill);
   /* No backdrop-filter: the card behind is already blurred, so it would only
      cost a re-blur every frame while the orb scales. */
   box-shadow:
-    inset 0 -18px 30px -12px rgba(var(--accent-rgb), 0.35),
+    inset 0 -18px 30px -12px color-mix(in srgb, var(--accent) 35%, transparent),
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.16),
-    0 0 56px rgba(var(--accent-rgb), 0.25);
+    0 0 56px color-mix(in srgb, var(--accent) 25%, transparent);
   transform: scale(0.6);
   transition: transform 4s cubic-bezier(0.45, 0, 0.55, 1);
 }
@@ -456,21 +461,21 @@
 
 .orbPhase {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 500;
   color: var(--ink);
 }
 
 .orbIdle {
   max-width: 6.5em; /* inside the resting orb */
-  font-size: 14px;
+  font-size: var(--text-label);
   line-height: 1.3;
   font-weight: 500;
   color: var(--ink);
 }
 
 .orbCount {
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
@@ -509,7 +514,7 @@
 
 /* Today: the same ring as the practices row, plus a bolder accent letter. */
 .recapDay[data-today] .recapIcon {
-  box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.6);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .recapDay[data-today] .dayLetter {
@@ -523,31 +528,15 @@
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--level-okay);
-}
-
-.recapDay[data-level="great"] .recapIcon {
-  color: var(--level-great);
-}
-
-.recapDay[data-level="good"] .recapIcon {
-  color: var(--level-good);
-}
-
-.recapDay[data-level="low"] .recapIcon {
-  color: var(--level-low);
-}
-
-.recapDay[data-level="rough"] .recapIcon {
-  color: var(--level-rough);
+  background: var(--fill-subtle);
+  color: var(--level, var(--level-okay));
 }
 
 .recapDot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--fill-mark);
 }
 
 .stats {
@@ -566,21 +555,21 @@
   height: 100%;
   padding: var(--lk-size-sm) var(--lk-size-md);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 13px;
+  background: var(--fill-subtle);
+  font-size: var(--text-small);
   color: var(--ink-muted);
   text-decoration: none;
 }
 
 @media (hover: hover) {
   a.stat:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--fill-raised);
   }
 }
 
 .stat strong {
   font-variant-numeric: tabular-nums;
-  font-size: 24px;
+  font-size: var(--text-heading);
   font-weight: 700;
   color: var(--ink);
 }

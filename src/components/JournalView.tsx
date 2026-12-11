@@ -129,7 +129,7 @@ function Entry({ entry, onLastDeleted }: { entry: JournalEntry; onLastDeleted: (
             aria-label={`Edit entry from ${when}`}
             onSubmit={(event) => {
               event.preventDefault();
-              if (isBlank(text)) return;
+              if (isBlank(text)) return event.currentTarget.querySelector("textarea")?.focus();
               updateEntry(entry.id, text);
               finishEditing();
             }}
@@ -139,7 +139,7 @@ function Entry({ entry, onLastDeleted }: { entry: JournalEntry; onLastDeleted: (
               <button type="button" className={styles.cancel} onClick={finishEditing}>
                 Cancel
               </button>
-              <button type="submit" className={styles.save} disabled={isBlank(text)} data-testid="journal-update">
+              <button type="submit" className={styles.save} aria-disabled={isBlank(text)} data-testid="journal-update">
                 Save
               </button>
             </div>

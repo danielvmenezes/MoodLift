@@ -30,7 +30,7 @@ npx playwright test --project=mobile # one viewport
 
 The e2e suite pins down the layout: on screens at least 640px tall the quote page never scrolls, the card and buttons never move between quotes, quotes stay legible over the animated background, and every quote in the data set fits the smallest (320×640) card. Shorter screens (landscape phones, 200% zoom) keep the card at a readable size and scroll instead, so nothing ends up under the nav.
 
-Interface details worth keeping: hover styles only apply on devices that can hover, keyboard focus stops above the floating nav, glass controls keep a visible edge in forced-colours mode, and deleting a journal entry asks first (a double click can't confirm it). Profile has a "Pause moving background" switch that holds the waves and the orb's glow still, for anyone who wants that without turning on reduced motion system-wide.
+Interface details worth keeping: hover styles only apply on devices that can hover, keyboard focus stops above the floating nav, glass controls keep a visible edge in forced-colours mode, and deleting a journal entry asks first (a double click can't confirm it). Profile has a "Pause moving background" switch that holds the waves and the orb's glow still, for anyone who wants that without turning on reduced motion system-wide. Type sizes (`--text-*`, in rem so they follow the browser's text size) and white tints (`--fill-*`, `--border-*`) are tokens in `globals.css`; mood tints are set once per `data-level` and picked up as `var(--level)`.
 
 ## Journal
 

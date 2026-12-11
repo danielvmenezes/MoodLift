@@ -5,7 +5,7 @@
 }
 
 .label {
-  font-size: 15px;
+  font-size: var(--text-body-sm);
   font-weight: 600;
   color: var(--ink);
 }
@@ -16,13 +16,13 @@
   padding: var(--lk-size-sm) var(--lk-size-md);
   overflow: hidden;
   resize: none;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-subtle);
   border-radius: 18px;
   background: rgba(0, 0, 0, 0.22);
   color: var(--ink);
   /* 16px keeps iOS Safari from zooming in on focus. */
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.55;
   overflow-wrap: anywhere;
   transition:
@@ -32,15 +32,15 @@
 
 .input:focus {
   outline: none;
-  border-color: rgba(var(--accent-rgb), 0.7);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .counter {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
   color: var(--ink-muted);
   transition: color 200ms ease;
 }

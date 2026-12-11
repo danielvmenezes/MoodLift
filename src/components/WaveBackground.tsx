@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useStill } from "@/lib/still";
+import { useBackgroundCovered, useStill } from "@/lib/still";
 import styles from "./WaveBackground.module.css";
 
 const VERTEX_SHADER = `
@@ -105,12 +105,17 @@ export default function WaveBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // The person's own pause switch (Profile), on top of the system setting.
   const still = useStill();
+  // Nothing to see while the full-screen check-in is up, so don't draw.
+  const covered = useBackgroundCovered();
   const stillRef = useRef(still);
   const applyRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    stillRef.current = still;
+    stillRef.current = still || covered;
     applyRef.current();
+  }, [still, covered]);
+
+  useEffect(() => {
     // Lets CSS stop other ambient motion too (the orb's glow).
     document.documentElement.toggleAttribute("data-still", still);
   }, [still]);
