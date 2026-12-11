@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { skipDailyCheckIn } from "./helpers";
 
 type Row = { slug: string; text: string; form: "prose" | "verse" };
 
@@ -13,6 +14,7 @@ const quotes: Row[] = JSON.parse(
 test("every quote in the data set fits the smallest card at 12px", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile-small", "smallest viewport only");
   test.setTimeout(120_000);
+  await skipDailyCheckIn(page);
   await page.goto("/");
   const text = page.getByTestId("quote-text");
   await expect(page.getByTestId("quote-card")).toBeVisible();
@@ -28,8 +30,11 @@ test("every quote in the data set fits the smallest card at 12px", async ({ page
         return [];
       }
     });
+    // Only the quote card's own module: other modules on the page (the
+    // journal sheet's quote excerpt) have `verse` classes too.
+    const own = quote.className.split(" ")[0].replace(/quote$/, "");
     const cls = (name: string) =>
-      selectors.map((s) => s.match(new RegExp(`\\.([\\w-]*_${name})\\b`))?.[1]).find(Boolean)!;
+      selectors.map((s) => s.match(new RegExp(`\\.(${own}${name})\\b`))?.[1]).find(Boolean)!;
     const verseClass = cls("verse");
     const lineClass = cls("line");
     const area = quote.parentElement!;
