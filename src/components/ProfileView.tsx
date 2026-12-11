@@ -10,8 +10,8 @@ import { LEVEL_ICONS } from "./moodIcons";
 import styles from "./ProfileView.module.css";
 
 const noSubscribe = () => () => {};
-const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const longDay = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
+const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 export default function ProfileView() {
   const checkins = useCheckins();
@@ -43,7 +43,7 @@ export default function ProfileView() {
                     <li key={c.id} className={styles.step} data-level={c.level}>
                       {i > 0 && <ArrowRight className={styles.arrow} size={14} strokeWidth={2.5} aria-hidden="true" />}
                       <span className={styles.stepChip}>
-                        <Icon size={14} strokeWidth={2.25} aria-hidden="true" />
+                        <Icon size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
                         {describe(c.level, c.mood)}
                       </span>
                     </li>
@@ -56,7 +56,7 @@ export default function ProfileView() {
           <p className={styles.empty}>You haven’t checked in today.</p>
         )}
         <button type="button" className={styles.update} data-testid="update-mood" onClick={() => setUpdating(true)}>
-          {latest ? "Update my mood" : "Check in"}
+          {latest ? "Check in again" : "Check in"}
         </button>
       </section>
 
@@ -74,11 +74,11 @@ export default function ProfileView() {
                 className={styles.day}
                 data-level={checkin?.level}
                 data-day={day}
-                aria-label={label}
                 title={label}
               >
+                <span className="sr-only">{label}</span>
                 <span className={styles.dayIcon} aria-hidden="true">
-                  {Icon ? <Icon size={22} strokeWidth={2} /> : <span className={styles.dot} />}
+                  {Icon ? <Icon size={22} strokeWidth={2} absoluteStrokeWidth /> : <span className={styles.dot} />}
                 </span>
                 <span className={styles.dayName} aria-hidden="true">
                   {weekday.format(date)}

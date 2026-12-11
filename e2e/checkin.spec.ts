@@ -30,7 +30,7 @@ test("opens on the first visit of the day and walks through both screens", async
   await expect(continueButton(page)).toBeDisabled();
 
   await page.getByTestId("level-low").click();
-  await expect(page.getByTestId("level-low")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("level-low")).toHaveAttribute("aria-pressed", "true");
   await continueButton(page).click();
 
   await expect(page.getByRole("heading", { name: "What’s weighing on you?" })).toBeVisible();
@@ -47,7 +47,7 @@ test("opens on the first visit of the day and walks through both screens", async
 
   // Back keeps the level; switching to a good day changes the question.
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByTestId("level-low")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("level-low")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("level-good").click();
   await continueButton(page).click();
   await expect(page.getByRole("heading", { name: "What’s helping?" })).toBeVisible();
@@ -144,7 +144,7 @@ test("the week row shows each day's latest mood", async ({ page }) => {
   await expect(days.nth(6)).toHaveAttribute("data-level", "great");
   await expect(days.nth(5)).not.toHaveAttribute("data-level", /.+/);
   await expect(days.nth(4)).toHaveAttribute("data-level", "rough");
-  await expect(days.nth(4)).toHaveAttribute("aria-label", /Overwhelmed/);
+  await expect(days.nth(4)).toContainText(/Overwhelmed/);
   await expect(page.getByTestId("profile-today")).toContainText("Great · Doing well");
 });
 
