@@ -1,7 +1,9 @@
 "use client";
 
-import { BookOpen, Undo2 } from "lucide-react";
+import { NotebookPen, Undo2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useReducer, useRef, type PointerEvent } from "react";
+import { pinQuote } from "@/lib/journal";
 import { fetchRandomQuotes, shuffledFallback, type Quote } from "@/lib/quotes";
 import styles from "./QuoteView.module.css";
 
@@ -173,16 +175,21 @@ export default function QuoteView({ initial, placeholder = false }: { initial: Q
         </div>
       </figure>
 
-      <button
-        type="button"
+      {/* Opens the journal with this quote pinned to the entry. */}
+      <Link
+        href="/journal"
         className={styles.journal}
+        aria-label="Journal about this quote"
         data-testid={testId("journal-button")}
         onPointerMove={trackLight}
         onPointerDown={trackLight}
+        onClick={() => {
+          if (quote) pinQuote(quote);
+        }}
       >
-        <BookOpen size={18} strokeWidth={2} aria-hidden="true" />
+        <NotebookPen size={18} strokeWidth={2} aria-hidden="true" />
         Journal
-      </button>
+      </Link>
 
       <div className={styles.controls}>
         <button
