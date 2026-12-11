@@ -1,0 +1,54 @@
+/* Unlike the quote page, the journal grows with its entries and scrolls. */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-lg);
+  width: 100%;
+  max-width: calc(720px + 2 * var(--lk-size-lg)); /* same reading column as quotes */
+  /* Bottom: clear the floating nav, plus one lg gap above it. */
+  padding: var(--lk-size-md) var(--lk-size-lg)
+    calc(var(--nav-height) + var(--nav-offset) + var(--lk-size-lg));
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-2xs);
+  padding: 0 var(--lk-size-xs);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: var(--lk-size-xl);
+  }
+
+  .title {
+    font-size: 40px;
+  }
+}
