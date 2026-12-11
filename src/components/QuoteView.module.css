@@ -176,13 +176,13 @@
   pointer-events: none;
 }
 
-.journal:hover,
+.journal:enabled:hover,
 .undo:enabled:hover,
 .next:hover {
   --light: 0.5;
 }
 
-.journal:active,
+.journal:enabled:active,
 .undo:enabled:active,
 .next:active {
   --light: 1;
@@ -208,9 +208,65 @@
   font: inherit;
   font-weight: 600;
   font-size: 15px;
+  text-decoration: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+.journal:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---------- "Saved to your journal" toast, floating just above the nav ---------- */
+.toastRegion {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + var(--nav-offset) + var(--lk-size-sm));
+  z-index: 20;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--lk-size-md);
+  margin: 0;
+  padding: var(--lk-size-xs) var(--lk-size-xs) var(--lk-size-xs) var(--lk-size-md);
+  white-space: nowrap;
+  border: 1px solid var(--frost-rim);
+  border-radius: 100px;
+  background: rgba(10, 34, 36, 0.92);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 30px rgba(0, 0, 0, 0.4);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  pointer-events: auto;
+  animation: fadeIn 240ms ease-out;
+}
+
+.toastLink {
+  padding: var(--lk-size-2xs) var(--lk-size-md);
+  border-radius: 100px;
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.toastLink:hover {
+  background: rgba(var(--accent-rgb), 0.28);
+}
+
+.toastLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ---------- Controls row: undo sits left of the orb, orb stays centred ---------- */
@@ -329,7 +385,8 @@
 @media (prefers-reduced-motion: reduce) {
   .quoteArea,
   .credit,
-  .halo {
+  .halo,
+  .toast {
     animation: none;
   }
 

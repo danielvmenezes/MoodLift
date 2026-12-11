@@ -1,47 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-function luminance([r, g, b]: number[]) {
-  const [R, G, B] = [r, g, b].map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-}
-
-function contrast(a: number[], b: number[]) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-// Brightest pixel of the card with its text hidden: the worst case for legibility.
-async function brightestCardPixel(page: Page) {
-  const card = page.getByTestId("quote-card");
-  await page.addStyleTag({ content: "[data-testid=quote-card] * { visibility: hidden !important; }" });
-  const png = await card.screenshot({ animations: "disabled" });
-  return page.evaluate(async (b64) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0);
-    // Skip the rounded corners / rim.
-    const inset = 40;
-    const { data } = ctx.getImageData(inset, inset, img.width - inset * 2, img.height - inset * 2);
-    let best = [0, 0, 0];
-    let bestSum = -1;
-    for (let i = 0; i < data.length; i += 4) {
-      const sum = data[i] + data[i + 1] + data[i + 2];
-      if (sum > bestSum) {
-        bestSum = sum;
-        best = [data[i], data[i + 1], data[i + 2]];
-      }
-    }
-    return best;
-  }, png.toString("base64"));
-}
+import { expect, test } from "@playwright/test";
+import { brightestPixel, contrast } from "./contrast";
 
 test.describe("Main quote page", () => {
   test.beforeEach(async ({ page }) => {
@@ -117,11 +75,14 @@ test.describe("Main quote page", () => {
     await expect(undo).toBeDisabled();
   });
 
-  test("draft bottom navigation shows Mood, Quotes, Journal with Quotes current", async ({ page }) => {
+  test("bottom navigation shows Mood, Quotes, Journal with Quotes current", async ({ page }) => {
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole("button")).toHaveText(["Mood", "Quotes", "Journal"]);
-    await expect(nav.getByRole("button", { name: "Quotes" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.locator("a, button")).toHaveText(["Mood", "Quotes", "Journal"]);
+    await expect(nav.getByRole("link", { name: "Quotes" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");
+    // Mood has no page yet.
+    await expect(nav.getByRole("button", { name: "Mood" })).toHaveAttribute("aria-disabled", "true");
     await expect(nav.locator("svg")).toHaveCount(3);
 
     // Floats at the bottom, centred, inside the viewport.
@@ -246,7 +207,7 @@ test.describe("Main quote page", () => {
         }),
       ),
     );
-    const bg = await brightestCardPixel(page);
+    const bg = await brightestPixel(page, "quote-card");
     // Credit colour is translucent white: blend it over the worst-case background.
     const a = creditRgb[3] ?? 1;
     const creditOnBg = creditRgb.slice(0, 3).map((v, i) => v * a + bg[i] * (1 - a));

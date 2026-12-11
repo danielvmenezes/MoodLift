@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora } from "next/font/google";
 import BottomNav from "@/components/BottomNav";
+import WaveBackground from "@/components/WaveBackground";
 import "./liftkit-spacing.css";
 import "./globals.css";
 
@@ -28,6 +29,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${lora.variable}`}>
       <body>
+        {/* Shared by every page, so kept-alive routes don't each run a canvas. */}
+        <WaveBackground />
         {children}
         <BottomNav />
       </body>
