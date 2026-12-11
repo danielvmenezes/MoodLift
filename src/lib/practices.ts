@@ -33,7 +33,7 @@ const LIST: Record<Mood, string[]> = {
     "Write every task on paper, then circle just three.",
     "Do the smallest task on your list first.",
     "Clear one surface: a desk, a shelf or a bag.",
-    "Set a 25-minute timer and work on only one thing.",
+    "Set a timer for twenty-five minutes and work on only one thing.",
     "Close every tab you don’t need right now.",
     "Ask someone for help with one thing.",
   ],
