@@ -4,6 +4,7 @@ import { ArrowLeft, Check, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { addCheckin, type Checkin } from "@/lib/checkins";
 import { LEVELS, LEVEL_NAMES, MAX_REASONS, describe, isPositive, reasonsFor, toggleReason, type Level } from "@/lib/mood";
+import { coverBackground } from "@/lib/still";
 import { LEVEL_ICONS, REASON_ICONS } from "./moodIcons";
 import styles from "./CheckIn.module.css";
 
@@ -37,6 +38,9 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
       if (dialog.open) dialog.close();
     };
   }, []);
+
+  // It covers the whole screen, so the wave behind it can rest.
+  useLayoutEffect(() => coverBackground(), []);
 
   // Move focus to the new screen's heading so screen readers announce it.
   useEffect(() => {
