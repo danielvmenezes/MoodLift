@@ -240,6 +240,18 @@ test.describe("Editing in the journal", () => {
     await entry.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(entry).toHaveCount(0);
     await expect(page.getByTestId("journal-empty")).toBeVisible();
+    // Focus doesn't fall back to the top of the page.
+    await expect(page.getByRole("link", { name: "Go to quotes" })).toBeFocused();
+  });
+
+  test("a double click on delete keeps the entry, and the question is spelled out", async ({ page }) => {
+    const entry = page.getByTestId("journal-entry");
+    // The second click lands on Keep, which takes the bin's place.
+    await entry.getByRole("button", { name: /^Delete entry from/ }).dblclick();
+    await expect(entry).toHaveCount(1);
+    await entry.getByRole("button", { name: /^Delete entry from/ }).click();
+    await expect(entry.getByRole("group", { name: "Delete this entry? You can’t undo this." })).toBeVisible();
+    await expect(entry.getByRole("button", { name: "Keep" })).toBeFocused();
   });
 
   test("entries are legible (WCAG AA)", async ({ page }) => {

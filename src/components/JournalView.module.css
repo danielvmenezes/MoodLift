@@ -15,7 +15,7 @@
 .entry {
   padding: var(--lk-size-md) var(--lk-size-lg) var(--lk-size-lg);
   border: 1px solid var(--frost-rim);
-  border-radius: 24px;
+  border-radius: 28px;
   background: var(--frost-fill);
   -webkit-backdrop-filter: var(--frost-blur);
   backdrop-filter: var(--frost-blur);
@@ -69,9 +69,11 @@
     color 160ms ease;
 }
 
-.icon:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: var(--ink);
+@media (hover: hover) {
+  .icon:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--ink);
+  }
 }
 
 .keep,
@@ -96,8 +98,8 @@
 }
 
 .delete {
-  background: rgba(255, 120, 100, 0.2);
-  color: #ffc4ba;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .save {
@@ -106,8 +108,10 @@
   color: var(--ink);
 }
 
-.save:enabled:hover {
-  background: rgba(var(--accent-rgb), 0.24);
+@media (hover: hover) {
+  .save:enabled:hover {
+    background: rgba(var(--accent-rgb), 0.24);
+  }
 }
 
 .save:disabled {
@@ -154,7 +158,7 @@
   gap: var(--lk-size-md);
   padding: var(--lk-size-2xl) var(--lk-size-lg);
   border: 1px dashed rgba(255, 255, 255, 0.16);
-  border-radius: 24px;
+  border-radius: 28px;
   color: var(--ink-muted);
   text-align: center;
 }
@@ -184,8 +188,10 @@
   text-decoration: none;
 }
 
-.emptyLink:hover {
-  background: rgba(var(--accent-rgb), 0.2);
+@media (hover: hover) {
+  .emptyLink:hover {
+    background: rgba(var(--accent-rgb), 0.2);
+  }
 }
 
 /* Narrow phones: give the text the width. */
@@ -205,4 +211,12 @@
   .icon {
     transition: none;
   }
+}
+
+.confirm {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--danger-text);
 }
