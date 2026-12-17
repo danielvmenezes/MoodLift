@@ -177,6 +177,10 @@ test.describe("Main quote page", () => {
   test("the quote is only shrunk when its full size wouldn't fit", async ({ page }) => {
     const next = page.getByRole("button", { name: "Show another quote" });
     await page.evaluate(() => document.fonts.ready);
+    // The first quote is server HTML, only fitted once React has taken over.
+    // Undo turns on when React has handled a tap.
+    await next.click();
+    await expect(page.getByTestId("undo-button")).toBeEnabled();
     for (let i = 0; i < 12; i++) {
       const result = await page.getByTestId("quote-text").evaluate((quote: HTMLElement) => {
         const area = quote.parentElement!;
