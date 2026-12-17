@@ -382,5 +382,77 @@
   {
     "id": "emily-dickinson-8216c60f",
     "reason": "Variant wording of a quote the mood screen dropped"
+  },
+  {
+    "id": "j-r-r-tolkien-all-that-we-have-to",
+    "reason": "Misworded on Wikiquote's Time page; the corrected line is in manual.json"
+  },
+  {
+    "id": "abraham-lincoln-56804165",
+    "reason": "Cut off before its hopeful ending, so it reads as despair"
+  },
+  {
+    "id": "thornton-wilder-f2ed5776",
+    "reason": "Tells lonely readers that loneliness isn't natural"
+  },
+  {
+    "id": "gwendolyn-brooks-fb076446",
+    "reason": "Contains an offensive term"
+  },
+  {
+    "id": "sylvia-plath-a5943362",
+    "reason": "Distressing image (infertility) out of context"
+  },
+  {
+    "id": "anne-morrow-lindbergh-1d3fe7e9",
+    "reason": "Faults the reader for being anxious"
+  },
+  {
+    "id": "ursula-k-le-guin-016f91fb",
+    "reason": "Calls uncertainty intolerable; likely to feed anxiety"
+  },
+  {
+    "id": "frank-crane-c376d49a",
+    "reason": "Warns of torment; likely to feed anxiety"
+  },
+  {
+    "id": "hannah-more-426757ff",
+    "reason": "Dwells on imagined ruin; likely to feed anxiety"
+  },
+  {
+    "id": "conan-o-brien-77091297",
+    "reason": "About the worst fear coming true; likely to feed anxiety"
+  },
+  {
+    "id": "louisa-may-alcott-9c164a6f",
+    "reason": "Near-duplicate of louisa-may-alcott-i-m-not-afraid-of"
+  },
+  {
+    "id": "john-milton-a5a3f248",
+    "reason": "Near-duplicate of john-milton-at-last-he-rose-and"
+  },
+  {
+    "id": "john-milton-2e862522",
+    "reason": "Near-duplicate of john-milton-the-mind-is-its-own"
+  },
+  {
+    "id": "john-milton-69d43850",
+    "reason": "Near-duplicate of john-milton-yet-i-argue-not-against"
+  },
+  {
+    "id": "samuel-johnson-e03ebbdb",
+    "reason": "Near-duplicate of samuel-johnson-the-use-of-traveling-is"
+  },
+  {
+    "id": "michel-de-montaigne-37a86a80",
+    "reason": "Near-duplicate of michel-de-montaigne-let-us-give-nature-a"
+  },
+  {
+    "id": "adam-lindsay-gordon-ee0a3c43",
+    "reason": "Near-duplicate of adam-lindsay-gordon-life-is-mostly-froth-and"
+  },
+  {
+    "id": "eckhart-tolle-141b14b6",
+    "reason": "Near-duplicate of eckhart-tolle-when-you-lose-touch-with-2"
   }
 ]

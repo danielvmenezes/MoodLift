@@ -63,5 +63,18 @@
     "source_url": "https://www.gutenberg.org/ebooks/59824",
     "verified_by": "primary_text",
     "rights": "public_domain"
+  },
+  {
+    "slug": "j-r-r-tolkien-all-that-we-have-to",
+    "text": "All we have to decide is what to do with the time that is given us.",
+    "form": "prose",
+    "author": "J. R. R. Tolkien",
+    "work": "The Fellowship of the Ring",
+    "translator": null,
+    "citation": "The Fellowship of the Ring (1954), Book 1, ch. 2, said by Gandalf",
+    "source_name": "Wikiquote",
+    "source_url": "https://en.wikiquote.org/wiki/The_Fellowship_of_the_Ring",
+    "verified_by": "reference",
+    "rights": "copyrighted"
   }
 ]
