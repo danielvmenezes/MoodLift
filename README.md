@@ -54,6 +54,12 @@ Check-ins are kept in the browser's `localStorage` for now (`src/lib/checkins.ts
 
 While today's latest check-in has a mood, the quote page only shows quotes tagged as helping it (`random_quotes_for_mood` in Supabase). The mood is also kept in a `moodlift-mood` cookie until midnight, so the server can pick a matching first quote; the rest of the check-in is never sent. With no mood (Great, Good, "Not sure" or skipped), quotes come from the whole set.
 
+The mood also shifts the accent colour and the waves: blue for anxious, green for burnt out, violet for overwhelmed, amber for down. The colours are set once per `data-mood` in `globals.css`, and the wave shader reads `--accent`.
+
+## Support
+
+MoodLift isn't professional help. `/support` (linked from Profile) says so and lists 999 and three Malaysian lines (Befrienders KL, Talian HEAL, Talian Kasih), plus the Find A Helpline directory for anyone elsewhere. The numbers and their sources are in `src/app/support/page.tsx`; recheck them before each release. After a Rough check-in the last screen links there too, and waits to be closed instead of closing itself.
+
 ## Week
 
 The Week tab (`/week`) is built around a quote of the week, the same for everyone from Monday to Sunday. `src/lib/weekly-quote.ts` hashes the ISO week (e.g. `2026-W51`) and reads the quote at that position in id order, with its mood tags, so it needs no new tables; the result is cached for days. Offline it falls back to a bundled quote. You can journal about it or share it (the share sheet, or the clipboard where there isn't one).
@@ -102,3 +108,5 @@ Wikiquote text is CC BY-SA, so `/credits` (linked from Profile) names the licenc
 ## Deploying
 
 Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set as environment variables. The secret key isn't needed there.
+
+`vercel.json` schedules a daily request to `/api/keep-awake`, which runs a few small queries. Supabase pauses free projects with too little activity in a week, and the app then falls back to its six bundled quotes. Supabase says a few queries a day is usually enough, but only a paid plan guarantees it.

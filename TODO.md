@@ -16,6 +16,9 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 - Daily mood check-in and Profile page (today's mood, last 7 days)
 - Quotes matched to today's mood
 - Credits page: Wikiquote licence, copyright note, every author and source
+- Accent and wave colours follow today's mood
+- Support page with Malaysian crisis lines, linked from Profile and after a Rough check-in
+- Daily request that keeps the free Supabase project from pausing
 - Deployed to Vercel (moodlift-app.vercel.app)
 - Journal: private entries about a quote
 - Week page: quote of the week, box breathing, one small practice a day, weekly recap
@@ -23,8 +26,7 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 
 ## Milestone 1 — MVP
 
-- [ ] Interface changes to match the selected mood
-- [ ] "Not professional help" notice with a pointer to professional / crisis resources
+Done.
 
 ## Milestone 2 — Accounts & curation
 
@@ -42,7 +44,7 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 
 ## Milestone 3 — UI polish
 
-- [ ] Per-mood colour palettes chosen with colour theory to lift each mood
+- [ ] Review the per-mood colours with testers (first version is in)
 - [ ] Light / dark mode
 - [ ] Review the UI against wellness-app conventions for users in low moods
 - [ ] Usability fixes from beta testing
@@ -50,15 +52,14 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 ## Beta test (week 11)
 
 - [ ] Stable build on Vercel for at least 8 target users
-- [ ] Keep the Supabase project awake: the free tier pauses it when unused, and the app drops to six bundled quotes
-- [ ] Link to the feedback form from the app
+- [ ] Recheck the crisis line numbers and hours on the support page (last checked 17 Dec 2026; HEAL 15555 plans longer hours)
 - [ ] Target: average usability and emotional-helpfulness score ≥ 7/10
 
 ---
 
 ## Needs decision
 
-- **Mood picker style.** The pitch describes a colourful, Kahoot-style picker, but the UI direction and advisor favour a darker, comforting look. Agree on how bright the picker and per-mood palettes should be.
+- **Mood picker style.** The pitch describes a colourful, Kahoot-style picker, but the UI direction and advisor favour a darker, comforting look. The first version keeps the dark base and only shifts the accent and waves; agree whether that's bright enough.
 - **Quote rights.** Copyrighted authors (e.g. Steinbeck, Oliver, Lamott) are fine in small numbers, but 927 of the 1,218 quotes are marked `copyrighted` (a cautious label: every translation counts, even of ancient authors). A set this size needs a sourcing and attribution policy, especially if quotes come from public APIs.
 
 ## Constraints
