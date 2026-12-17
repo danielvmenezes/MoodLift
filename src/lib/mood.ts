@@ -2,12 +2,18 @@
  * The daily check-in's answers and how they become a mood. Pure data and
  * functions, so the scoring can be tested on its own.
  *
- * Mood slugs match `public.moods.slug` in Supabase, so quotes can later be
+ * Mood slugs match `public.moods.slug` in Supabase, so quotes are
  * filtered by the assessed mood with a straight lookup.
  */
 
 export const MOODS = ["anxiety", "burnout", "overwhelm", "sadness"] as const;
 export type Mood = (typeof MOODS)[number];
+
+/** Today's mood for the server, so the first quote it renders already fits. */
+export const MOOD_COOKIE = "moodlift-mood";
+
+export const toMood = (value: unknown): Mood | null =>
+  MOODS.includes(value as Mood) ? (value as Mood) : null;
 
 export const MOOD_NAMES: Record<Mood, string> = {
   anxiety: "Anxious",

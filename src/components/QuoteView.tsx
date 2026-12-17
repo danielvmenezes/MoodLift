@@ -3,6 +3,8 @@
 import { NotebookPen, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent } from "react";
+import { useTodaysMood } from "@/lib/checkins";
+import type { Mood } from "@/lib/mood";
 import { fetchRandomQuotes, shuffledFallback, type Quote } from "@/lib/quotes";
 import { quoted } from "@/lib/quote-marks";
 import JournalSheet from "./JournalSheet";
@@ -15,8 +17,14 @@ type State = {
   history: Quote[];
   /** Quotes fetched ahead of time so a tap never waits on the network. */
   queue: Quote[];
+  /** The mood the queue was fetched for; null means any quote. */
+  mood: Mood | null;
 };
-type Action = { type: "next" } | { type: "undo" } | { type: "enqueue"; quotes: Quote[] };
+type Action =
+  | { type: "next" }
+  | { type: "undo" }
+  | { type: "enqueue"; quotes: Quote[]; mood: Mood | null }
+  | { type: "mood"; quotes: Quote[]; mood: Mood | null };
 
 // Refill the queue when it runs this low, and remember this many recent ids
 // so a refill doesn't bring back a quote the viewer just saw.
@@ -24,9 +32,12 @@ const REFILL_AT = 5;
 const BATCH = 20;
 const RECENT = 200;
 
-function init(initial: Quote[]): State {
-  return { current: initial[0] ?? null, history: [], queue: initial.slice(1) };
+function init({ initial, mood }: { initial: Quote[]; mood: Mood | null }): State {
+  return { current: initial[0] ?? null, history: [], queue: initial.slice(1), mood };
 }
+
+const recentIds = (state: State) =>
+  [...state.history, state.current, ...state.queue].slice(-RECENT).flatMap((q) => (q ? [q.id] : []));
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -34,22 +45,39 @@ function reducer(state: State, action: Action): State {
       const [next, ...queue] = state.queue;
       if (!next) return state;
       if (!state.current) return { ...state, current: next, queue };
-      return { current: next, history: [...state.history, state.current], queue };
+      return { ...state, current: next, history: [...state.history, state.current], queue };
     }
     case "undo": {
       if (state.history.length === 0) return state;
       return {
+        ...state,
         current: state.history[state.history.length - 1],
         history: state.history.slice(0, -1),
         queue: state.current ? [state.current, ...state.queue] : state.queue,
       };
     }
     case "enqueue": {
+      // A refill that was still loading when the mood changed.
+      if (action.mood !== state.mood && state.queue.length > 0) return state;
       const taken = new Set([state.current, ...state.queue].map((q) => q?.id));
       const fresh = action.quotes.filter((q) => !taken.has(q.id));
       if (fresh.length === 0) return state;
       if (!state.current) return { ...state, current: fresh[0], queue: [...state.queue, ...fresh.slice(1)] };
       return { ...state, queue: [...state.queue, ...fresh] };
+    }
+    case "mood": {
+      const { quotes, mood } = action;
+      // Nothing came back (offline): keep what's here, later refills will match.
+      if (quotes.length === 0) return { ...state, mood };
+      // No mood to help with, so leave the quote they're reading alone.
+      if (!mood) return { ...state, mood, queue: quotes };
+      return {
+        mood,
+        current: quotes[0],
+        queue: quotes.slice(1),
+        // The quote on load wasn't asked for, so there's nothing to undo yet.
+        history: state.history.length && state.current ? [...state.history, state.current] : [],
+      };
     }
   }
 }
@@ -62,18 +90,37 @@ function useQuoteQueue(state: State, dispatch: (a: Action) => void, enabled: boo
   useEffect(() => {
     if (!enabled || queued >= REFILL_AT || loading.current) return;
     loading.current = true;
-    const recent = [...state.history, state.current, ...state.queue]
-      .slice(-RECENT)
-      .flatMap((q) => (q ? [q.id] : []));
-    fetchRandomQuotes(BATCH, recent)
-      .then((quotes) => dispatch({ type: "enqueue", quotes: quotes.length ? quotes : shuffledFallback() }))
-      .catch(() => dispatch({ type: "enqueue", quotes: shuffledFallback() }))
+    const { mood } = state;
+    fetchRandomQuotes(BATCH, { mood, exclude: recentIds(state) })
+      .catch(() => [])
+      .then((quotes) => dispatch({ type: "enqueue", mood, quotes: quotes.length ? quotes : shuffledFallback() }))
       .finally(() => {
         loading.current = false;
       });
     // Re-check only when the queue shrinks or grows, not on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, queued]);
+}
+
+/** Swaps in quotes for today's mood when a check-in changes it. */
+function useMatchMood(state: State, dispatch: (a: Action) => void, enabled: boolean) {
+  const mood = useTodaysMood();
+  const stale = enabled && mood !== undefined && mood !== state.mood;
+
+  useEffect(() => {
+    if (!stale) return;
+    let cancelled = false;
+    fetchRandomQuotes(BATCH, { mood, exclude: recentIds(state) })
+      .catch(() => [])
+      .then((quotes) => {
+        if (!cancelled) dispatch({ type: "mood", mood, quotes });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Only a change of mood refetches, not every quote shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stale, mood]);
 }
 
 // Liquid glass "lights up" where the finger or pointer is.
@@ -134,19 +181,31 @@ function useFitQuote(change: unknown) {
 
 /**
  * `initial` is a server-fetched batch: the first is shown, the rest queued.
+ * `initialMood` is the mood that batch was picked for.
  * `placeholder` renders the empty card while that batch streams in.
  */
-export default function QuoteView({ initial, placeholder = false }: { initial: Quote[]; placeholder?: boolean }) {
-  const [state, dispatch] = useReducer(reducer, initial, init);
+export default function QuoteView({
+  initial,
+  initialMood = null,
+  placeholder = false,
+}: {
+  initial: Quote[];
+  initialMood?: Mood | null;
+  placeholder?: boolean;
+}) {
+  const [state, dispatch] = useReducer(reducer, { initial, mood: initialMood }, init);
   const { current: quote, history } = state;
   useQuoteQueue(state, dispatch, !placeholder);
   const testId = (id: string) => (placeholder ? undefined : id);
-  // Every next/undo changes the history length, so it identifies each change.
-  const change = history.length;
+  // Every next/undo changes the history length; a new mood can swap the quote
+  // without adding to it. Together they identify each change.
+  const change = `${history.length}:${quote?.id}`;
   const { cardRef, areaRef, quoteRef } = useFitQuote(change);
   // Only announce quotes the person asked for, not the first one on load.
   const [announce, setAnnounce] = useState(false);
   const [writing, setWriting] = useState(false);
+  // Never swap the quote out from under someone writing about it.
+  useMatchMood(state, dispatch, !placeholder && !writing);
   // Leaving the page (it's kept alive, hidden) closes the sheet.
   useLayoutEffect(() => () => setWriting(false), []);
   const saved = useToast();

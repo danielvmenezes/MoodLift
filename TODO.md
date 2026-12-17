@@ -1,6 +1,6 @@
 # MoodLift — TODO
 
-Development roadmap for the MoodLift web app. Status as of 11 Dec 2026.
+Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 
 **Stack:** Next.js (App Router, TypeScript), Supabase (database + auth), Vercel (hosting), Figma (UI).
 
@@ -11,17 +11,17 @@ Development roadmap for the MoodLift web app. Status as of 11 Dec 2026.
 ## Done
 
 - Quote page: fitted quote card, new quote, unlimited undo, no page scroll, responsive at 320px–1440px, Playwright e2e tests
-- ~2,000 verified quotes in Supabase, screened and tagged by the four moods (bundled quotes as offline fallback)
+- 1,218 verified quotes in Supabase, screened and tagged by the four moods (bundled quotes as offline fallback)
 - Bottom nav wired to Profile / Quotes / Week / Journal
 - Daily mood check-in and Profile page (today's mood, last 7 days)
+- Quotes matched to today's mood
+- Deployed to Vercel (moodlift-app.vercel.app)
 - Journal: private entries about a quote
 - Week page: quote of the week, box breathing, one small practice a day, weekly recap
 - Interface review: contrast, focus, keyboard and screen-reader fixes, background pause switch, design tokens, right-to-left support
 
 ## Milestone 1 — MVP
 
-- [ ] Deploy to Vercel (add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` env vars)
-- [ ] Quotes filtered by the selected mood (needs a mood-aware version of the `random_quotes` RPC)
 - [ ] Interface changes to match the selected mood
 - [ ] Credits/attribution page: Wikiquote text is CC BY-SA, and `rights = 'copyrighted'` quotes are used as short quotations
 - [ ] "Not professional help" notice with a pointer to professional / crisis resources
@@ -50,6 +50,7 @@ Development roadmap for the MoodLift web app. Status as of 11 Dec 2026.
 ## Beta test (week 11)
 
 - [ ] Stable build on Vercel for at least 8 target users
+- [ ] Keep the Supabase project awake: the free tier pauses it when unused, and the app drops to six bundled quotes
 - [ ] Link to the feedback form from the app
 - [ ] Target: average usability and emotional-helpfulness score ≥ 7/10
 
