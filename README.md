@@ -50,7 +50,9 @@ The answers become one of the four moods in `public.moods` (`src/lib/mood.ts`):
 - For Okay, Low and Rough, each reason adds weight to one or two moods (for example "Worried about what's coming" adds anxiety 2 and overwhelm 1). The highest total wins, and a tie goes to the mood the first-picked reason weights most. "Not sure" gives no mood.
 - The overall answer sets the intensity: Okay is mild, Low moderate, Rough strong.
 
-Check-ins are kept in the browser's `localStorage` for now (`src/lib/checkins.ts`); they'll move to Supabase with sign-in. Quotes aren't filtered by mood yet.
+Check-ins are kept in the browser's `localStorage` for now (`src/lib/checkins.ts`); they'll move to Supabase with sign-in.
+
+While today's latest check-in has a mood, the quote page only shows quotes tagged as helping it (`random_quotes_for_mood` in Supabase). The mood is also kept in a `moodlift-mood` cookie until midnight, so the server can pick a matching first quote; the rest of the check-in is never sent. With no mood (Great, Good, "Not sure" or skipped), quotes come from the whole set.
 
 ## Week
 
