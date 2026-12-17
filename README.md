@@ -62,7 +62,7 @@ MoodLift isn't professional help. `/support` (linked from Profile) says so and l
 
 ## Week
 
-The Week tab (`/week`) is built around a quote of the week, the same for everyone from Monday to Sunday. `src/lib/weekly-quote.ts` hashes the ISO week (e.g. `2026-W51`) and reads the quote at that position in id order, with its mood tags, so it needs no new tables; the result is cached for days. Offline it falls back to a bundled quote. You can journal about it or share it (the share sheet, or the clipboard where there isn't one).
+The Week tab (`/week`) is built around a quote of the week, the same for everyone from Monday to Sunday. For 14 December 2026 to 14 March 2027 the quotes are hand-picked in `src/lib/weekly-picks.ts`, each with a short, source-checked note on where it comes from. For any other week, `src/lib/weekly-quote.ts` hashes the ISO week (e.g. `2027-W11`) and reads the quote at that position in id order, with no note. Both come with their mood tags and need no new tables; the result is cached for days. Offline it falls back to a bundled quote. You can journal about it or share it (the share sheet, or the clipboard where there isn't one).
 
 Below it:
 
@@ -109,4 +109,4 @@ Wikiquote text is CC BY-SA, so `/credits` (linked from Profile) names the licenc
 
 Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set as environment variables. The secret key isn't needed there.
 
-`vercel.json` schedules a daily request to `/api/keep-awake`, which runs a few small queries. Supabase pauses free projects with too little activity in a week, and the app then falls back to its six bundled quotes. Supabase says a few queries a day is usually enough, but only a paid plan guarantees it.
+`vercel.json` schedules a daily request to `/api/keep-awake`, which runs a few small queries. Supabase pauses free projects with too little activity in a week, and the app then falls back to its five bundled quotes. Supabase says a few queries a day is usually enough, but only a paid plan guarantees it.

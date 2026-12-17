@@ -21,6 +21,7 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 - Daily request that keeps the free Supabase project from pausing
 - Deployed to Vercel (moodlift-app.vercel.app)
 - Journal: private entries about a quote
+- Quote of the week hand-picked with a note on its origin, 14 Dec 2026 to 14 Mar 2027 (`src/lib/weekly-picks.ts`); automatic pick after that
 - Week page: quote of the week, box breathing, one small practice a day, weekly recap
 - Interface review: contrast, focus, keyboard and screen-reader fixes, background pause switch, design tokens, right-to-left support
 
@@ -37,7 +38,6 @@ Done.
 - [ ] Review the mood tags in `quote_moods` (friend): set `reviewed = true`, fix or delete wrong ones
 - [ ] Classify by mood with an open-source sentiment model or a lightweight LLM (advisor suggested Jiffy AI) rather than a large LLM
 - [ ] Mental health collaborator reviews quotes for relevance and appropriateness
-- [ ] Quote of the week: dev-curated pick (instead of by date), with a fun fact about its origin
 - [ ] Favourite button and a personal saved-quotes area
 - [ ] Community / metrics page (e.g. most-favourited quotes this week)
 - [ ] Optional toggle to share a journal entry to the community page

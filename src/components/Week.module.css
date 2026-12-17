@@ -184,6 +184,31 @@
   font-style: italic;
 }
 
+/* A hand-picked quote's origin, set apart from the quote by a hairline. */
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-2xs);
+  max-width: 46ch;
+  padding-block-start: var(--lk-size-md);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.storyHeading {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.storyText {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--ink-muted);
+}
+
 .helps {
   display: flex;
   flex-wrap: wrap;

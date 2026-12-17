@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { MOODS } from "../src/lib/mood";
 import { weekPractices } from "../src/lib/practices";
 import { daysLeft, weekKey, weekRange, weekStart } from "../src/lib/week";
+import { WEEKLY_PICKS } from "../src/lib/weekly-picks";
+import quotes from "../data/quotes/quotes.json";
 import { brightestPixel, contrast } from "./contrast";
 import { skipDailyCheckIn } from "./helpers";
 
@@ -51,6 +53,19 @@ test.describe("Week maths", () => {
   });
 });
 
+test("hand-picked quotes cover 13 weeks in a row, each a different quote in the data set", ({}, info) => {
+  test.skip(info.project.name !== "mobile", "pure data: one project is enough");
+  const first = weekStart(WEEK);
+  const weeks = Array.from({ length: 13 }, (_, i) =>
+    weekKey(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i * 7)),
+  );
+  expect(Object.keys(WEEKLY_PICKS)).toEqual(weeks);
+  const slugs = Object.values(WEEKLY_PICKS).map((p) => p.slug);
+  expect(new Set(slugs).size).toBe(13);
+  const known = new Set(quotes.map((q) => q.slug));
+  expect(slugs.filter((slug) => !known.has(slug))).toEqual([]);
+});
+
 test.describe("Week page", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: WEDNESDAY });
@@ -96,6 +111,17 @@ test.describe("Week page", () => {
 
     await page.reload();
     await expect(text).toHaveText(quote);
+  });
+
+  test("tells the story behind a hand-picked quote, and nothing otherwise", async ({ page }) => {
+    await openWeek(page);
+    // The server picks by the real date, not the page's fixed clock.
+    const pick = WEEKLY_PICKS[weekKey(new Date())];
+    const note = page.getByTestId("week-quote-note");
+    if (!pick) return expect(note).toHaveCount(0);
+    await expect(note).toContainText(pick.note);
+    const quote = quotes.find((q) => q.slug === pick.slug)!;
+    await expect(page.getByTestId("week-quote-credit")).toContainText(quote.author);
   });
 
   test("journals about the week's quote", async ({ page }) => {
@@ -256,10 +282,13 @@ test.describe("Week page", () => {
     for (const [id, min] of [
       ["week-quote-text", 4.5],
       ["week-quote-credit", 4.5],
+      ["week-quote-note", 4.5],
     ] as const) {
+      // Automatic picks have no note.
+      if (id === "week-quote-note" && !WEEKLY_PICKS[weekKey(new Date())]) continue;
       const color = await page
         .getByTestId(id)
-        .evaluate((el) => getComputedStyle(el).color.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number));
+        .evaluate((el) => getComputedStyle(el.querySelector("p") ?? el).color.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number));
       expect(contrast(color, bg), id).toBeGreaterThanOrEqual(min);
     }
   });
