@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Check, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { addCheckin, type Checkin } from "@/lib/checkins";
 import { LEVELS, LEVEL_NAMES, MAX_REASONS, describe, isPositive, reasonsFor, toggleReason, type Level } from "@/lib/mood";
@@ -27,6 +28,8 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
   const [level, setLevel] = useState<Level | null>(null);
   const [reasons, setReasons] = useState<string[]>([]);
   const [result, setResult] = useState<Checkin | null>(null);
+  // On a rough day the last screen offers support, so it waits to be closed.
+  const offerSupport = result?.level === "rough";
   // Set when Continue/Done is pressed before anything is picked.
   const [nudge, setNudge] = useState(false);
 
@@ -50,10 +53,10 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
   }, [step]);
 
   useEffect(() => {
-    if (step !== "done") return;
+    if (step !== "done" || offerSupport) return;
     const timer = setTimeout(onClose, CELEBRATE_MS);
     return () => clearTimeout(timer);
-  }, [step, onClose]);
+  }, [step, offerSupport, onClose]);
 
   const go = (next: Step, backwards = false) => {
     setNudge(false);
@@ -84,6 +87,7 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
       aria-labelledby={headingId}
       data-testid="checkin"
       data-step={step}
+      data-stay={offerSupport || undefined}
       // Only the user's Esc counts as skipping. Not `onClose`: the dialog is
       // also closed by this component's own cleanup (e.g. Strict Mode's extra
       // mount), which must not mark the check-in as skipped.
@@ -206,7 +210,24 @@ export default function CheckIn({ mode, onClose }: { mode: "daily" | "update"; o
               Thanks for checking in
             </h2>
             <p className={styles.doneMood}>{describe(result.level, result.mood)}</p>
+            {offerSupport && (
+              <p className={styles.support}>
+                If it feels like too much, you can{" "}
+                <Link href="/support" onClick={onClose}>
+                  talk to someone
+                </Link>
+                .
+              </p>
+            )}
           </section>
+        )}
+
+        {step === "done" && offerSupport && (
+          <div className={styles.footer}>
+            <button type="button" className={styles.continue} data-testid="checkin-close" onClick={onClose}>
+              Continue
+            </button>
+          </div>
         )}
 
         {step !== "done" && (

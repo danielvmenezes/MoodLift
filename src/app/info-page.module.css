@@ -1,0 +1,103 @@
+/* Pages of plain text in cards (credits, support). */
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--lk-size-xs);
+  min-height: 44px;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+:global([dir="rtl"]) .backIcon {
+  transform: scaleX(-1);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-md);
+  padding: var(--lk-size-lg);
+  border: 1px solid var(--frost-rim);
+  border-radius: 28px;
+  background: var(--frost-fill);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    var(--glass-shadow);
+}
+
+.card p {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.card a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.back:focus-visible,
+.card a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lineName {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The thing to tap, so it's the biggest. */
+.lineNumber {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lineAbout {
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 360px) {
+  .card {
+    padding: var(--lk-size-md);
+  }
+}

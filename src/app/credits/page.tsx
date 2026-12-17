@@ -4,6 +4,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import { authorsByLetter, quoteCount } from "@/lib/credits";
 import layout from "../scrolling-page.module.css";
+import info from "../info-page.module.css";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -20,16 +21,16 @@ export default function CreditsPage() {
 
       <main className={layout.main}>
         <div className={layout.intro}>
-          <Link href="/profile" className={styles.back}>
-            <ArrowLeft className={styles.backIcon} size={18} strokeWidth={2} aria-hidden="true" />
+          <Link href="/profile" className={info.back}>
+            <ArrowLeft className={info.backIcon} size={18} strokeWidth={2} aria-hidden="true" />
             Profile
           </Link>
           <h1 className={layout.title}>Credits</h1>
           <p className={layout.subtitle}>Where the quotes come from, and who to thank for them.</p>
         </div>
 
-        <section className={styles.card} aria-labelledby="quotes-heading">
-          <h2 id="quotes-heading" className={styles.heading}>
+        <section className={info.card} aria-labelledby="quotes-heading">
+          <h2 id="quotes-heading" className={info.heading}>
             The quotes
           </h2>
           <p>
@@ -47,8 +48,8 @@ export default function CreditsPage() {
           </p>
         </section>
 
-        <section className={styles.card} aria-labelledby="rights-heading">
-          <h2 id="rights-heading" className={styles.heading}>
+        <section className={info.card} aria-labelledby="rights-heading">
+          <h2 id="rights-heading" className={info.heading}>
             Copyright
           </h2>
           <p>
@@ -62,8 +63,8 @@ export default function CreditsPage() {
           </p>
         </section>
 
-        <section className={styles.card} aria-labelledby="built-heading">
-          <h2 id="built-heading" className={styles.heading}>
+        <section className={info.card} aria-labelledby="built-heading">
+          <h2 id="built-heading" className={info.heading}>
             Type, icons and spacing
           </h2>
           <p>
@@ -73,8 +74,8 @@ export default function CreditsPage() {
           </p>
         </section>
 
-        <section className={styles.card} aria-labelledby="authors-heading" data-testid="credits-authors">
-          <h2 id="authors-heading" className={styles.heading}>
+        <section className={info.card} aria-labelledby="authors-heading" data-testid="credits-authors">
+          <h2 id="authors-heading" className={info.heading}>
             Authors and sources
           </h2>
           <p>Listed by first name, with the pages their quotes were checked against.</p>

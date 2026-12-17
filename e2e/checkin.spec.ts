@@ -15,6 +15,8 @@ async function answer(page: Page, level: string, reasons: string[]) {
   for (const r of reasons) await page.getByTestId(`reason-${r}`).click();
   await continueButton(page).click();
   await expect(page.getByTestId("checkin-done")).toBeVisible();
+  // A rough day offers support and waits; the rest close themselves.
+  if (level === "rough") await page.getByTestId("checkin-close").click();
   await expect(checkin(page)).toBeHidden();
 }
 

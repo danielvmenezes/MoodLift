@@ -92,6 +92,16 @@ export default function ProfileView() {
         </ol>
       </section>
 
+      <section className={styles.card} aria-labelledby="support-heading">
+        <h2 id="support-heading" className={styles.cardHeading}>
+          Need more than a quote?
+        </h2>
+        <p className={styles.support}>MoodLift isn’t professional help, but there are people you can talk to.</p>
+        <Link href="/support" className={styles.textLink}>
+          Get support
+        </Link>
+      </section>
+
       <section className={styles.card} aria-labelledby="settings-heading">
         <h2 id="settings-heading" className={styles.cardHeading}>
           Settings
@@ -120,9 +130,11 @@ export default function ProfileView() {
 
       <p className={styles.note}>Sign-in is coming later. Your check-ins are saved on this device; only today’s mood is sent, to choose your quotes.</p>
 
-      <Link href="/credits" className={styles.credits}>
-        Credits and quote sources
-      </Link>
+      <div className={styles.links}>
+        <Link href="/credits" className={styles.textLink}>
+          Credits and quote sources
+        </Link>
+      </div>
 
       {updating && <CheckIn mode="update" onClose={() => setUpdating(false)} />}
     </div>
