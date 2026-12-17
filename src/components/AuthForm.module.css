@@ -1,0 +1,97 @@
+.field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-xs);
+}
+
+.label {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--lk-size-md);
+  border: 1px solid var(--border-control);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  /* 16px keeps iOS Safari from zooming in on focus. */
+  font: inherit;
+  font-size: var(--text-body);
+}
+
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Browsers paint saved logins pale; keep them on the dark field. */
+.input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: inset 0 0 0 48px var(--sheet-solid);
+}
+
+.password {
+  position: relative;
+}
+
+.password .input {
+  padding-inline-end: 52px;
+}
+
+.reveal {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reveal:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--ink-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--danger-text);
+}
+
+/* Always in the page so it's announced, but takes no space when empty. */
+.error:empty {
+  position: absolute;
+}
+
+.submit[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.switch {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--ink-muted);
+}

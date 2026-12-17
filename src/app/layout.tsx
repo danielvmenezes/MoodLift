@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora } from "next/font/google";
+import AccountSync from "@/components/AccountSync";
 import BottomNav from "@/components/BottomNav";
 import DailyCheckIn from "@/components/DailyCheckIn";
 import WaveBackground from "@/components/WaveBackground";
+import Welcome from "@/components/Welcome";
 import "./liftkit-spacing.css";
 import "./globals.css";
 
@@ -39,6 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WaveBackground />
         {children}
         <BottomNav />
+        <AccountSync />
+        <Welcome />
         <DailyCheckIn />
       </body>
     </html>

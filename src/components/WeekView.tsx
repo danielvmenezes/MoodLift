@@ -1,8 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { usePreview } from "@/lib/account";
 import { dayIndex, weekKey } from "@/lib/week";
 import Breathe from "./Breathe";
+import SignUpCard from "./SignUpCard";
 import WeekRecap from "./WeekRecap";
 import WeeklyPractices from "./WeeklyPractices";
 import styles from "./Week.module.css";
@@ -20,9 +22,21 @@ const nowKey = () => {
  */
 export default function WeekView() {
   const key = useSyncExternalStore(noSubscribe, nowKey, () => null);
-  if (!key) return <div className={styles.personal} data-testid="week-personal" data-hydrated="false" />;
+  const preview = usePreview();
+  if (!key || preview === undefined) return <div className={styles.personal} data-testid="week-personal" data-hydrated="false" />;
   const [week, day] = key.split(":");
   const today = Number(day);
+
+  if (preview) {
+    return (
+      <div className={styles.personal} data-testid="week-personal" data-hydrated="true">
+        <Breathe week={week} />
+        <SignUpCard title="Make the week yours">
+          With an account you also get one small practice a day and a recap of your week.
+        </SignUpCard>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.personal} data-testid="week-personal" data-hydrated="true">

@@ -38,7 +38,7 @@ Every journal entry starts from a quote. Tapping **Journal** under a quote opens
 
 `/journal` (the Journal tab) lists past entries, newest first, each with its quote. Entries can be edited in place (the quote stays fixed) or deleted; there's no way to start an entry there.
 
-For now entries and the draft are kept in the browser's `localStorage`, so they stay on that device and nothing is sent to Supabase. All storage goes through `src/lib/journal.ts`, which is the only file that needs to change when entries move to the database.
+Entries and the draft are kept in the browser's `localStorage` (`src/lib/journal.ts`). Without an account they stay on that device; signed in, entries are also saved to the account (see [Accounts](#accounts)). Drafts never leave the device.
 
 ## Mood check-in and Profile
 
@@ -50,11 +50,24 @@ The answers become one of the four moods in `public.moods` (`src/lib/mood.ts`):
 - For Okay, Low and Rough, each reason adds weight to one or two moods (for example "Worried about what's coming" adds anxiety 2 and overwhelm 1). The highest total wins, and a tie goes to the mood the first-picked reason weights most. "Not sure" gives no mood.
 - The overall answer sets the intensity: Okay is mild, Low moderate, Rough strong.
 
-Check-ins are kept in the browser's `localStorage` for now (`src/lib/checkins.ts`); they'll move to Supabase with sign-in.
+Check-ins are kept in the browser's `localStorage` (`src/lib/checkins.ts`), and in the account of whoever is signed in.
 
-While today's latest check-in has a mood, the quote page only shows quotes tagged as helping it (`random_quotes_for_mood` in Supabase). The mood is also kept in a `moodlift-mood` cookie until midnight, so the server can pick a matching first quote; the rest of the check-in is never sent. With no mood (Great, Good, "Not sure" or skipped), quotes come from the whole set.
+While today's latest check-in has a mood, the quote page only shows quotes tagged as helping it (`random_quotes_for_mood` in Supabase). The mood is also kept in a `moodlift-mood` cookie until midnight, so the server can pick a matching first quote. Without an account, the rest of the check-in is never sent. With no mood (Great, Good, "Not sure" or skipped), quotes come from the whole set.
 
 The mood also shifts the accent colour and the waves: blue for anxious, green for burnt out, violet for overwhelmed, amber for down. The colours are set once per `data-mood` in `globals.css`, and the wave shader reads `--accent`.
+
+## Accounts
+
+Accounts use Supabase Auth with an email and password (`/sign-up`, `/sign-in`, and the Account section on Profile). Signed in, journal entries, check-ins, breathing sessions and practice ticks are saved to the account and show up on every device.
+
+- **Preview mode.** Without an account, people are asked to create one the first time they open the app each day, and can skip it. They then get five quotes a day, the quote of the week and the breathing exercise; check-ins, the journal, practices and the recap need an account. Support and credits are never interrupted, and entries already on the device stay readable. The daily limit (`PREVIEW_QUOTES` in `src/lib/preview.ts`) is kept in the browser, so a refresh doesn't reset it but clearing site data does.
+- **Local first.** Pages always read the copy in `localStorage`, so they work the same online or offline. Each change is saved there, then queued (`src/lib/sync-queue.ts`) and sent by `src/lib/account.ts`, which also fetches what other devices saved: at sign-in, when the tab is shown again, and when the connection returns. If two devices change the same entry, the last one to sync wins.
+- **First sign-in** adds whatever is already on the device to the account. **Signing out** removes the account's data from the device, and asks first if anything hasn't been saved. Data left by one account is never added to another.
+- **Privacy.** Row-level security lets each account read and write only its own rows, and signed-out visitors can't reach those tables at all. Entries aren't end-to-end encrypted, so the project's owners could read them in Supabase; the sign-up page says so.
+- **Deleting an account** (on Profile) calls `delete_account()`, which can only delete the caller and takes all their rows with it.
+- **Supabase setting:** "Confirm email" is off (Authentication → Sign In / Providers → Email), because the built-in email service only reaches the project's own team. For the same reason there's no password reset yet; both need a custom SMTP service.
+
+The end-to-end tests use a stand-in for the auth and account endpoints (`e2e/fake-accounts.ts`), so they never create real accounts.
 
 ## Support
 

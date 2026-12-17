@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { MOODS } from "../src/lib/mood";
 import { brightestPixel, contrast } from "./contrast";
-import { skipDailyCheckIn } from "./helpers";
+import { openAsMember } from "./helpers";
 
 const REASON = { anxiety: "racing", burnout: "empty", overwhelm: "plate", sadness: "lonely" } as const;
 const rgb = (css: string) => css.match(/[\d.]+/g)!.map(Number);
 
 for (const mood of MOODS) {
   test(`${mood} tints the app and stays legible (WCAG AA)`, async ({ page }, info) => {
-    await skipDailyCheckIn(page);
+    await openAsMember(page);
     await page.goto("/profile");
     const update = page.getByTestId("update-mood");
     const before = await update.evaluate((el) => getComputedStyle(el).backgroundColor);

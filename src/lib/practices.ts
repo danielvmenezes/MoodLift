@@ -1,10 +1,12 @@
 import { localStore } from "./local-store";
 import { MOODS, type Mood } from "./mood";
-import { hash } from "./week";
+import { queueChange, type SyncedTable } from "./sync-queue";
+import { hash, weekKey } from "./week";
 
 /**
  * One small thing to try each day of the week. Plain, everyday suggestions,
- * each aimed at one of the four moods. Ticks stay in this browser.
+ * each aimed at one of the four moods. Ticks are kept in this browser and
+ * copied to the account of whoever is signed in.
  */
 
 export type Practice = { id: string; mood: Mood; text: string };
@@ -109,6 +111,9 @@ function parseTicks(v: unknown): Ticks {
 const ticksStore = localStore("moodlift:practices:v1", NO_TICKS, parseTicks);
 const NONE: number[] = [];
 
+const tickKey = (week: string, day: number) => `${week}:${day}`;
+const splitKey = (key: string) => ({ week: key.split(":")[0], day: Number(key.split(":")[1]) });
+
 /** The days of week `week` whose practice is done. */
 export function usePracticeTicks(week: string): number[] {
   return ticksStore.useValue()[week] ?? NONE;
@@ -121,4 +126,26 @@ export function togglePractice(week: string, day: number) {
   // Week keys sort by date, so the newest weeks are the last ones.
   const kept = Object.keys({ ...all, [week]: next }).sort().slice(-KEEP_WEEKS);
   ticksStore.write(Object.fromEntries(kept.map((w) => [w, w === week ? next : all[w]])));
+  queueChange("practice_ticks", tickKey(week, day));
 }
+
+export const practicesSync: SyncedTable = {
+  name: "practice_ticks",
+  columns: "week, day",
+  keyColumns: ["week", "day"],
+  since: () => ({ column: "week", value: weekKey(new Date(Date.now() - KEEP_WEEKS * 7 * 24 * 60 * 60 * 1000)) }),
+  keys: () => Object.entries(ticksStore.read()).flatMap(([week, days]) => days.map((day) => tickKey(week, day))),
+  toRow: (key) => {
+    const { week, day } = splitKey(key);
+    return ticksStore.read()[week]?.includes(day) ? { week, day } : null;
+  },
+  match: splitKey,
+  receive: (rows, pending) => {
+    const saved = rows.map((r) => tickKey(String(r.week), Number(r.day))).filter((key) => !pending.has(key));
+    const local = practicesSync.keys().filter((key) => pending.has(key));
+    const ticks: Ticks = {};
+    for (const { week, day } of [...saved, ...local].sort().map(splitKey)) (ticks[week] ??= []).push(day);
+    ticksStore.replace(ticks);
+  },
+  clear: () => ticksStore.write(NO_TICKS),
+};

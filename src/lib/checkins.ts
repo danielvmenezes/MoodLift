@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { localStore } from "./local-store";
 import { LEVELS, MOOD_COOKIE, assessMood, toMood, type Intensity, type Level, type Mood } from "./mood";
+import { queueChange, toIso, type SyncedTable } from "./sync-queue";
 
 /**
- * Mood check-ins, kept in this browser until sign-in exists. Like the
- * journal, this module is the only thing to change when they move to Supabase.
+ * Mood check-ins. Like the journal, they're kept in this browser and copied
+ * to the account of whoever is signed in.
  */
 
 export type Checkin = {
@@ -92,6 +93,9 @@ function writeMoodCookie(mood: Mood | null, now: Date) {
   document.cookie = `${MOOD_COOKIE}=${mood ?? ""}; path=/; expires=${expires.toUTCString()}; samesite=lax`;
 }
 
+const oldestKept = (now: Date) =>
+  localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - KEEP_DAYS));
+
 /** Records a check-in, assessing its mood from the answers. */
 export function addCheckin(level: Level, reasons: string[]): Checkin {
   const now = new Date();
@@ -103,8 +107,8 @@ export function addCheckin(level: Level, reasons: string[]): Checkin {
     reasons,
     ...assessMood(level, reasons),
   };
-  const oldest = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - KEEP_DAYS));
-  checkinsStore.write([checkin, ...checkinsStore.read().filter((c) => c.day > oldest)]);
+  checkinsStore.write([checkin, ...checkinsStore.read().filter((c) => c.day > oldestKept(now))]);
+  queueChange("checkins", checkin.id);
   writeMoodCookie(checkin.mood, now);
   markPrompted();
   return checkin;
@@ -138,3 +142,31 @@ export function useDailyPromptDue() {
   const today = localDay();
   return prompted !== today && !checkins.some((c) => c.day === today);
 }
+
+export const checkinsSync: SyncedTable = {
+  name: "checkins",
+  columns: "id, at, day, level, reasons, mood, intensity",
+  keyColumns: ["id"],
+  since: () => ({ column: "day", value: oldestKept(new Date()) }),
+  keys: () => checkinsStore.read().map((c) => c.id),
+  toRow: (key) => {
+    const checkin = checkinsStore.read().find((c) => c.id === key);
+    return checkin ? { ...checkin } : null;
+  },
+  match: (key) => ({ id: key }),
+  receive: (rows, pending) => {
+    const saved = parseCheckins(rows.map((r) => ({ ...r, at: toIso(r.at) })));
+    const merged = [
+      ...saved.filter((c) => !pending.has(c.id)),
+      ...checkinsStore.read().filter((c) => pending.has(c.id)),
+    ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    checkinsStore.replace(merged);
+    writeMoodCookie(latestToday(merged)?.mood ?? null, new Date());
+  },
+  clear: () => {
+    checkinsStore.write(NO_CHECKINS);
+    writeMoodCookie(null, new Date());
+    // Signing out shouldn't make the daily check-in pop up again.
+    markPrompted();
+  },
+};

@@ -5,7 +5,7 @@ import { daysLeft, weekKey, weekRange, weekStart } from "../src/lib/week";
 import { WEEKLY_PICKS } from "../src/lib/weekly-picks";
 import quotes from "../data/quotes/quotes.json";
 import { brightestPixel, contrast } from "./contrast";
-import { skipDailyCheckIn } from "./helpers";
+import { openAsMember } from "./helpers";
 
 // A fixed Wednesday morning: Monday and Tuesday are past, Thursday on locked.
 const WEDNESDAY = new Date("2026-12-16T09:00:00");
@@ -69,7 +69,7 @@ test("hand-picked quotes cover 13 weeks in a row, each a different quote in the 
 test.describe("Week page", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: WEDNESDAY });
-    await skipDailyCheckIn(page);
+    await openAsMember(page);
   });
 
   test("is in the nav, fits sideways and scrolls clear of the nav", async ({ page }) => {

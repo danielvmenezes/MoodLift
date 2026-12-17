@@ -3,9 +3,11 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { usePreview } from "@/lib/account";
 import { lastNDays, todaysPath, useCheckins } from "@/lib/checkins";
 import { describe } from "@/lib/mood";
 import { setStill, useStill } from "@/lib/still";
+import AccountCard from "./AccountCard";
 import CheckIn from "./CheckIn";
 import MoodBadge from "./MoodBadge";
 import { LEVEL_ICONS } from "./moodIcons";
@@ -17,11 +19,12 @@ const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeri
 
 export default function ProfileView() {
   const checkins = useCheckins();
-  // Check-ins live in this browser and depend on today's date, so render
+  // Check-ins are read from this browser and depend on today's date, so render
   // them only once React has taken over (tests wait for it too).
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [updating, setUpdating] = useState(false);
   const still = useStill();
+  const preview = usePreview();
 
   if (!hydrated) return <div className={styles.profile} data-testid="profile" data-hydrated="false" />;
 
@@ -31,66 +34,76 @@ export default function ProfileView() {
 
   return (
     <div className={styles.profile} data-testid="profile" data-hydrated="true">
-      <section className={styles.card} aria-labelledby="today-heading" data-testid="profile-today">
-        <h2 id="today-heading" className={styles.cardHeading}>
-          Today
-        </h2>
-        {latest ? (
-          <>
-            <MoodBadge level={latest.level} mood={latest.mood} size="lg" />
-            {path.length > 1 && (
-              <ol className={styles.path} aria-label="How your mood changed today" data-testid="mood-path">
-                {path.map((c, i) => {
-                  const Icon = LEVEL_ICONS[c.level];
-                  return (
-                    <li key={c.id} className={styles.step} data-level={c.level}>
-                      {i > 0 && <ArrowRight className={styles.arrow} size={14} strokeWidth={2.5} aria-hidden="true" />}
-                      <span className={styles.stepChip}>
-                        <Icon size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
-                        {describe(c.level, c.mood)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </>
-        ) : (
-          <p className={styles.empty}>You haven’t checked in today.</p>
-        )}
-        <button type="button" className={styles.update} data-testid="update-mood" onClick={() => setUpdating(true)}>
-          {latest ? "Check in again" : "Check in"}
-        </button>
-      </section>
+      {/* One keyed card that moves, so signing out keeps its place for focus. */}
+      {preview && <AccountCard key="account" />}
 
-      <section className={styles.card} aria-labelledby="week-heading">
-        <h2 id="week-heading" className={styles.cardHeading}>
-          Last 7 days
-        </h2>
-        <ol className={styles.week} data-testid="mood-week">
-          {week.map(({ day, date, checkin }) => {
-            const Icon = checkin ? LEVEL_ICONS[checkin.level] : null;
-            const label = `${longDay.format(date)}: ${checkin ? describe(checkin.level, checkin.mood) : "no check-in"}`;
-            return (
-              <li
-                key={day}
-                className={styles.day}
-                data-level={checkin?.level}
-                data-day={day}
-                title={label}
-              >
-                <span className="sr-only">{label}</span>
-                <span className={styles.dayIcon} aria-hidden="true">
-                  {Icon ? <Icon size={22} strokeWidth={2} absoluteStrokeWidth /> : <span className={styles.dot} />}
-                </span>
-                <span className={styles.dayName} aria-hidden="true">
-                  {weekday.format(date)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      {preview === false && (
+        <section className={styles.card} aria-labelledby="today-heading" data-testid="profile-today">
+          <h2 id="today-heading" className={styles.cardHeading}>
+            Today
+          </h2>
+          {latest ? (
+            <>
+              <MoodBadge level={latest.level} mood={latest.mood} size="lg" />
+              {path.length > 1 && (
+                <ol className={styles.path} aria-label="How your mood changed today" data-testid="mood-path">
+                  {path.map((c, i) => {
+                    const Icon = LEVEL_ICONS[c.level];
+                    return (
+                      <li key={c.id} className={styles.step} data-level={c.level}>
+                        {i > 0 && <ArrowRight className={styles.arrow} size={14} strokeWidth={2.5} aria-hidden="true" />}
+                        <span className={styles.stepChip}>
+                          <Icon size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+                          {describe(c.level, c.mood)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </>
+          ) : (
+            <p className={styles.empty}>You haven’t checked in today.</p>
+          )}
+          <button type="button" className={styles.update} data-testid="update-mood" onClick={() => setUpdating(true)}>
+            {latest ? "Check in again" : "Check in"}
+          </button>
+        </section>
+      )}
+
+      {/* Check-ins made here before accounts existed stay readable. */}
+      {(preview === false || checkins.length > 0) && (
+        <section className={styles.card} aria-labelledby="week-heading">
+          <h2 id="week-heading" className={styles.cardHeading}>
+            Last 7 days
+          </h2>
+          <ol className={styles.week} data-testid="mood-week">
+            {week.map(({ day, date, checkin }) => {
+              const Icon = checkin ? LEVEL_ICONS[checkin.level] : null;
+              const label = `${longDay.format(date)}: ${checkin ? describe(checkin.level, checkin.mood) : "no check-in"}`;
+              return (
+                <li
+                  key={day}
+                  className={styles.day}
+                  data-level={checkin?.level}
+                  data-day={day}
+                  title={label}
+                >
+                  <span className="sr-only">{label}</span>
+                  <span className={styles.dayIcon} aria-hidden="true">
+                    {Icon ? <Icon size={22} strokeWidth={2} absoluteStrokeWidth /> : <span className={styles.dot} />}
+                  </span>
+                  <span className={styles.dayName} aria-hidden="true">
+                    {weekday.format(date)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      {!preview && <AccountCard key="account" />}
 
       <section className={styles.card} aria-labelledby="support-heading">
         <h2 id="support-heading" className={styles.cardHeading}>
@@ -127,8 +140,6 @@ export default function ProfileView() {
           <span className={styles.switch} aria-hidden="true" />
         </button>
       </section>
-
-      <p className={styles.note}>Sign-in is coming later. Your check-ins are saved on this device; only today’s mood is sent, to choose your quotes.</p>
 
       <div className={styles.links}>
         <Link href="/credits" className={styles.textLink}>

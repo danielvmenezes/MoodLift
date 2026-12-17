@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { skipDailyCheckIn } from "./helpers";
+import { asMember, openAsMember } from "./helpers";
 
 test("a rough check-in waits and offers support", async ({ page }) => {
+  await asMember(page);
   await page.goto("/");
   await page.getByTestId("level-rough").click();
   await page.getByTestId("checkin-continue").click();
@@ -19,7 +20,7 @@ test("a rough check-in waits and offers support", async ({ page }) => {
 });
 
 test("Profile links to support, which fits and clears the nav", async ({ page }, info) => {
-  await skipDailyCheckIn(page);
+  await openAsMember(page);
   await page.goto("/profile");
   await page.getByRole("link", { name: "Get support" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Get support" })).toBeVisible();
