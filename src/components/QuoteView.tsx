@@ -3,10 +3,13 @@
 import { NotebookPen, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent } from "react";
+import { usePreview } from "@/lib/account";
 import { useTodaysMood } from "@/lib/checkins";
 import type { Mood } from "@/lib/mood";
+import { PREVIEW_QUOTES, markSeen, seenToday } from "@/lib/preview";
 import { fetchRandomQuotes, shuffledFallback, type Quote } from "@/lib/quotes";
 import { quoted } from "@/lib/quote-marks";
+import AccountPrompt from "./AccountPrompt";
 import JournalSheet from "./JournalSheet";
 import { Toast, toastLinkClass, useToast } from "./Toast";
 import styles from "./QuoteView.module.css";
@@ -23,6 +26,7 @@ type State = {
 type Action =
   | { type: "next" }
   | { type: "undo" }
+  | { type: "restore"; quotes: Quote[] }
   | { type: "enqueue"; quotes: Quote[]; mood: Mood | null }
   | { type: "mood"; quotes: Quote[]; mood: Mood | null };
 
@@ -56,6 +60,8 @@ function reducer(state: State, action: Action): State {
         queue: state.current ? [state.current, ...state.queue] : state.queue,
       };
     }
+    case "restore":
+      return { ...state, current: action.quotes.at(-1) ?? null, history: action.quotes.slice(0, -1) };
     case "enqueue": {
       // A refill that was still loading when the mood changed.
       if (action.mood !== state.mood && state.queue.length > 0) return state;
@@ -121,6 +127,26 @@ function useMatchMood(state: State, dispatch: (a: Action) => void, enabled: bool
     // Only a change of mood refetches, not every quote shown.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stale, mood]);
+}
+
+/**
+ * Counts each new quote against the preview's daily limit. Past it (say, after
+ * a refresh) today's quotes come back instead of a new one.
+ */
+function usePreviewLimit(quote: Quote | null, dispatch: (a: Action) => void, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled || !quote) return;
+    const seen = seenToday();
+    if (seen.some((q) => q.id === quote.id)) return;
+    if (seen.length < PREVIEW_QUOTES) markSeen(quote);
+    else dispatch({ type: "restore", quotes: seen });
+  }, [enabled, quote, dispatch]);
+}
+
+/** Whether showing `next` would go over the preview's daily limit. */
+function overLimit(next: Quote | undefined) {
+  const seen = seenToday();
+  return seen.length >= PREVIEW_QUOTES && !seen.some((q) => q.id === next?.id);
 }
 
 // Liquid glass "lights up" where the finger or pointer is.
@@ -204,10 +230,20 @@ export default function QuoteView({
   // Only announce quotes the person asked for, not the first one on load.
   const [announce, setAnnounce] = useState(false);
   const [writing, setWriting] = useState(false);
+  const preview = usePreview() === true;
+  // What they tried to do that needs an account.
+  const [prompt, setPrompt] = useState<"limit" | "journal" | null>(null);
+  usePreviewLimit(quote, dispatch, preview && !placeholder);
   // Never swap the quote out from under someone writing about it.
   useMatchMood(state, dispatch, !placeholder && !writing);
-  // Leaving the page (it's kept alive, hidden) closes the sheet.
-  useLayoutEffect(() => () => setWriting(false), []);
+  // Leaving the page (it's kept alive, hidden) closes whatever is open.
+  useLayoutEffect(
+    () => () => {
+      setWriting(false);
+      setPrompt(null);
+    },
+    [],
+  );
   const saved = useToast();
   const setSaved = saved.set;
 
@@ -254,6 +290,7 @@ export default function QuoteView({
         onPointerMove={trackLight}
         onPointerDown={trackLight}
         onClick={() => {
+          if (preview) return setPrompt("journal");
           setSaved(false);
           setWriting(true);
         }}
@@ -287,6 +324,7 @@ export default function QuoteView({
           onPointerMove={trackLight}
           onPointerDown={trackLight}
           onClick={() => {
+            if (preview && overLimit(state.queue[0])) return setPrompt("limit");
             setAnnounce(true);
             dispatch({ type: "next" });
           }}
@@ -298,6 +336,7 @@ export default function QuoteView({
 
       {!placeholder && (
         <>
+          {preview && prompt && <AccountPrompt reason={prompt} onClose={() => setPrompt(null)} />}
           <JournalSheet
             quote={quote}
             open={writing}

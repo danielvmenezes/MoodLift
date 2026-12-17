@@ -3,6 +3,7 @@
 import { NotebookPen, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePreview } from "@/lib/account";
 import {
   deleteEntry,
   isBlank,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/journal";
 import EntryText from "./EntryText";
 import QuoteExcerpt from "./QuoteExcerpt";
+import SignUpCard from "./SignUpCard";
 import styles from "./JournalView.module.css";
 
 /** "Today, 9:14 pm", "Yesterday, 8:02 am", "Mon 8 Dec, 7:30 pm" (year added when it isn't this one). */
@@ -157,6 +159,7 @@ const noSubscribe = () => () => {};
 /** Past entries, newest first. New ones are written from the quote page. */
 export default function JournalView() {
   const entries = useJournalEntries();
+  const preview = usePreview();
   // False in the server HTML, true once React has taken over (tests wait for it).
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const emptyLink = useRef<HTMLAnchorElement>(null);
@@ -172,9 +175,16 @@ export default function JournalView() {
 
   return (
     <div className={styles.journal} data-testid="journal-list" data-hydrated={hydrated}>
-      {/* Entries live in this browser, so the server can't render them; showing
+      {/* Entries are read from this browser, so the server can't render them; showing
           "No entries yet" before they load would flash the wrong state. */}
-      {!hydrated ? null : entries.length === 0 ? (
+      {preview && (
+        <SignUpCard title={entries.length ? "Keep these entries" : "Your journal starts with an account"}>
+          {entries.length
+            ? "They’re only on this device. Create an account to save them and write more."
+            : "Write about the quotes that stay with you. Other people using MoodLift can’t see your entries."}
+        </SignUpCard>
+      )}
+      {!hydrated || (entries.length === 0 && preview !== false) ? null : entries.length === 0 ? (
         <div className={styles.empty} data-testid="journal-empty">
           <NotebookPen size={28} strokeWidth={1.75} aria-hidden="true" />
           <p>
