@@ -11,7 +11,7 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 ## Done
 
 - Quote page: fitted quote card, new quote, unlimited undo, no page scroll, responsive at 320px–1440px, Playwright e2e tests
-- 1,218 verified quotes in Supabase, screened and tagged by the four moods (bundled quotes as offline fallback)
+- 873 verified quotes in Supabase, each 160 characters or shorter, screened and tagged by the four moods (bundled quotes as offline fallback)
 - Bottom nav wired to Profile / Quotes / Week / Journal
 - Daily mood check-in and Profile page (today's mood, last 7 days)
 - Quotes matched to today's mood
@@ -60,7 +60,7 @@ Done.
 ## Needs decision
 
 - **Mood picker style.** The pitch describes a colourful, Kahoot-style picker, but the UI direction and advisor favour a darker, comforting look. The first version keeps the dark base and only shifts the accent and waves; agree whether that's bright enough.
-- **Quote rights.** Copyrighted authors (e.g. Steinbeck, Oliver, Lamott) are fine in small numbers, but 927 of the 1,218 quotes are marked `copyrighted` (a cautious label: every translation counts, even of ancient authors). A set this size needs a sourcing and attribution policy, especially if quotes come from public APIs.
+- **Quote rights.** Copyrighted authors (e.g. Steinbeck, Oliver, Lamott) are fine in small numbers, but 653 of the 873 quotes are marked `copyrighted` (a cautious label: every translation counts, even of ancient authors). A set this size needs a sourcing and attribution policy, especially if quotes come from public APIs.
 
 ## Constraints
 

@@ -76,7 +76,7 @@ Ticks and breathing sessions are kept in `localStorage`, like the journal and ch
 
 Quotes live in the `quotes` table in Supabase (schema in `supabase/migrations/`). Anyone can read it; nothing can write to it through the public API. The page loads a random batch per visit and keeps a queue topped up in the background, so a tap never waits on the network.
 
-The data set is about 1,200 quotes from several hundred writers, each chosen because it helps at least one of the four moods the app covers: anxiety/overthinking, burnout/mental fatigue, overwhelmed/pressure and sadness/feeling down. The source of truth is `data/quotes/quotes.json`, and every entry records where its wording was checked:
+The data set is about 870 quotes from around 300 writers, each 160 characters or shorter and chosen because it helps at least one of the four moods the app covers: anxiety/overthinking, burnout/mental fatigue, overwhelmed/pressure and sadness/feeling down. The source of truth is `data/quotes/quotes.json`, and every entry records where its wording was checked:
 
 - `primary_text`: found word for word in the original work (Wikisource, Project Gutenberg, or the author's own published transcript).
 - `reference`: a cited entry in a Wikiquote "Sourced" section. Disputed, misattributed, attributed and "quotes about" sections are never used.

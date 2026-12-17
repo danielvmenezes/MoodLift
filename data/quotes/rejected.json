@@ -1,5 +1,17 @@
 [
   {
+    "id": "swami-vivekananda-73b098d3",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "swami-vivekananda-5097691d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "w-b-yeats-d2c84654",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "w-b-yeats-3045d493",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
@@ -12,12 +24,132 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "w-b-yeats-71d3c857",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "albert-camus-88d5afe5",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-ba64073e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-ac911ea6",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-ca272fcc",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-6361a717",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-d6b7cb0f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "terry-pratchett-089317f0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "kahlil-gibran-2217a501",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "nathaniel-hawthorne-f528e00c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "nathaniel-hawthorne-a2d96990",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-ruskin-3d84bf8a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "florence-nightingale-a93876f5",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "alan-watts-03fe1584",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "alan-watts-36b0aa3a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thich-nhat-hanh-bcc8dafb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thich-nhat-hanh-5506caf5",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thich-nhat-hanh-ce35dd0f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thich-nhat-hanh-275e16a6",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "joni-mitchell-17702db4",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "bell-hooks-e2fba1f6",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "joseph-campbell-41e759ba",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "a-a-milne-f78db7fb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "a-a-milne-74af9be2",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "a-a-milne-04f1a92c",
     "reason": "wording not found at source"
+  },
+  {
+    "id": "gabriel-garcia-marquez-2357b7e7",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ray-bradbury-74ea3fc8",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ray-bradbury-4d153908",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-wadsworth-longfellow-3c26f882",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-wadsworth-longfellow-3f659322",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-wadsworth-longfellow-fda839c4",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-wadsworth-longfellow-5c492f84",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "henry-wadsworth-longfellow-3066967f",
@@ -32,12 +164,140 @@
     "reason": "excluded: Popular attribution; primary source not confirmed"
   },
   {
+    "id": "mark-twain-b44c1534",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "mark-twain-36082949",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "fyodor-dostoyevsky-79a14f19",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jane-austen-99ca043d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "rachel-carson-93d4b909",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "charles-dickens-15476e2d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "e-b-white-77d9e505",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "e-b-white-20f8e634",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "e-b-white-463c6a8a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "e-b-white-e1871e5b",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "gwendolyn-brooks-37ca709a",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "blaise-pascal-a32a538e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "booker-t-washington-6015d10a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "antoine-de-saint-exupery-3d0b0070",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "l-m-montgomery-c8800477",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ralph-waldo-emerson-ee0678ef",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ralph-waldo-emerson-e74ce4ce",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ralph-waldo-emerson-c733a91e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "g-k-chesterton-fa636e4a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "g-k-chesterton-64b47f3f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "g-k-chesterton-586d3eba",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "g-k-chesterton-63931e28",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "g-k-chesterton-b2adfe99",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "julian-of-norwich-63cebc4c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-david-thoreau-ebefd303",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-david-thoreau-226b651f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-david-thoreau-3db4e757",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-david-thoreau-7cbb866c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "robert-louis-stevenson-37bc1afb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "robert-louis-stevenson-a8347132",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "robert-louis-stevenson-99fd2642",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "richard-feynman-7bbe2aa7",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "richard-feynman-98635210",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "anne-bronte-3caba3ff",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "alexander-pope-e520098e",
@@ -48,8 +308,20 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "madeleine-l-engle-3f4f1047",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "madeleine-l-engle-007f97de",
     "reason": "excluded: Reads like a paraphrase; wording not confirmed"
+  },
+  {
+    "id": "stephen-hawking-a8d4498d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "albert-schweitzer-2c0b49ed",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "harriet-beecher-stowe-e1af6d26",
@@ -60,6 +332,50 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "jim-henson-3ab6111f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "rainer-maria-rilke-177932ac",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "katherine-mansfield-bded833c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thomas-merton-8fe0ff9d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "fred-rogers-49d390ad",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "fred-rogers-dbde07d3",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "fred-rogers-03973bf9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "fred-rogers-75d52332",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "fred-rogers-2dc7cfbf",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "nikki-giovanni-66c7efb8",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "alfred-tennyson-1672f82f",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "alfred-tennyson-ed5797a2",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
@@ -68,8 +384,28 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "ernest-hemingway-d8e7b602",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "ernest-hemingway-76610326",
     "reason": "excluded: Source unclear"
+  },
+  {
+    "id": "ernest-hemingway-a55b0522",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "c-s-lewis-810aba46",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "c-s-lewis-cb407c06",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "c-s-lewis-051e2de4",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "rudyard-kipling-42efd027",
@@ -88,28 +424,100 @@
     "reason": "excluded: From A Calendar of Wisdom, which mixes Tolstoy with sayings he collected; authorship unclear"
   },
   {
+    "id": "seneca-326038b8",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "seneca-144de6d3",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "seneca-1590024b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "vaclav-havel-38d2d1a4",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "gerard-manley-hopkins-407e88d0",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "gerard-manley-hopkins-7f5151d5",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "helen-keller-32965777",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "helen-keller-8f74835c",
     "reason": "excluded: Only loosely sourced"
   },
   {
+    "id": "helen-keller-2d52542f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "elizabeth-barrett-browning-adb99ffd",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "rumi-dd36e4ba",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "rumi-cbcb3edf",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "kurt-vonnegut-47697199",
     "reason": "excluded: Profanity (\"God damn it\"); editorial choice for a wellness app"
   },
   {
+    "id": "kurt-vonnegut-0f4a3ec0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "kurt-vonnegut-22bb3434",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "kurt-vonnegut-37f827ff",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "william-wordsworth-a9675d07",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "william-wordsworth-18ff5935",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-wordsworth-3d95ff35",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-wordsworth-0c96c2be",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-wordsworth-dd408b42",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "anton-chekhov-faeaff43",
     "reason": "wording not found at source"
+  },
+  {
+    "id": "john-steinbeck-863e4e58",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-steinbeck-f2a8b371",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "robert-browning-0dac2337",
@@ -118,6 +526,14 @@
   {
     "id": "robert-browning-c6fe3283",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "robert-browning-4252a530",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "robert-browning-ad5b4354",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "robert-browning-c84c6109",
@@ -132,8 +548,68 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "john-keats-47f41871",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-keats-f1a7d75e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-keats-1041f356",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "michel-de-montaigne-7afa7a90",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "michel-de-montaigne-b4d337ed",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "michel-de-montaigne-76159621",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "hermann-hesse-d47db768",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "hermann-hesse-99eedb79",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "hermann-hesse-429bcd60",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "hermann-hesse-2d737fe2",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "james-baldwin-ebaaf624",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eleanor-roosevelt-483f600b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eleanor-roosevelt-2a99ac10",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "charlotte-bronte-7b465495",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "charlotte-bronte-b4ee0a46",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "haruki-murakami-16907dea",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "charlie-chaplin-ce55b90b",
@@ -144,8 +620,64 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "edith-wharton-e261c046",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "christina-rossetti-ef87d95d",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "christina-rossetti-c49f49cd",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "helen-hunt-jackson-d8ecfeef",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "brene-brown-fa71835f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "brene-brown-3ad31bcd",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "wangari-maathai-92ecefc1",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "winston-churchill-9ed88606",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-a4536be4",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-7e627528",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-222649ff",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-5e7c1d0f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-c989e479",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-1dc926be",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "albert-einstein-a188bd34",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "percy-bysshe-shelley-a3bb0c72",
@@ -156,8 +688,36 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "percy-bysshe-shelley-ca26b79c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "percy-bysshe-shelley-fbdf84e8",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-james-bfd86c12",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "john-milton-833a436d",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "john-milton-82e67a8f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "chinua-achebe-c728be01",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "confucius-81fdafad",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "dalai-lama-84b1e4c8",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "benjamin-franklin-f24e2f14",
@@ -168,12 +728,36 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "dr-seuss-8111b394",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "dr-seuss-1c665789",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "lao-tzu-0a6ca80f",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "lao-tzu-94928fc3",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "lao-tzu-980ecc4b",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "ben-okri-38c5a804",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "emily-bronte-c756879c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "emily-bronte-73b993e5",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "emily-bronte-5ea43cba",
@@ -184,12 +768,32 @@
     "reason": "excluded: Anonymous traditional rhyme that Dahl quoted, not his own line"
   },
   {
+    "id": "roald-dahl-29eac8b7",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "edna-st-vincent-millay-632d135d",
     "reason": "wording not found at source"
   },
   {
+    "id": "howard-thurman-d89ec992",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "howard-thurman-6bd655ae",
     "reason": "excluded: Attribution debated; only reported second-hand (via Gil Bailie)"
+  },
+  {
+    "id": "phillips-brooks-69be897e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "abraham-lincoln-bb1ba386",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "abraham-lincoln-2e0817ad",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "abraham-lincoln-98b4385b",
@@ -208,16 +812,84 @@
     "reason": "unknown candidate id"
   },
   {
+    "id": "robert-frost-fe866dca",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "robert-frost-c8ff0c44",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "robert-frost-31014511",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "george-eliot-4f0bd5e6",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "george-eliot-5e2cf72b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "george-eliot-059b20e8",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "george-eliot-bc5e13fe",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "rabindranath-tagore-a14b97e4",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "johann-wolfgang-von-goethe-8c990275",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "john-muir-7084fd75",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-muir-afd6b92a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-muir-d8aeabed",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "leonard-cohen-2ba400cb",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "george-macdonald-b09c1446",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "vincent-van-gogh-e617a4d1",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "vincent-van-gogh-bbb95af0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "vincent-van-gogh-c895d499",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "vincent-van-gogh-3163dd0f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "octavio-paz-4c8ddc0b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "mary-oliver-d1093724",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "mary-oliver-c77eee76",
@@ -228,24 +900,108 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "pema-chodron-e1489446",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "anne-lamott-da2d1022",
     "reason": "duplicate"
+  },
+  {
+    "id": "anne-lamott-0120651e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "georgia-o-keeffe-8e41f0c0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "anais-nin-e87f5994",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "audrey-hepburn-0ea60b46",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "audrey-hepburn-724f7408",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "audrey-hepburn-6b642bfe",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "carl-jung-b5879108",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ella-wheeler-wilcox-ded61aff",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ella-wheeler-wilcox-7c66b5f6",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "emily-dickinson-4c32c08b",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "friedrich-nietzsche-3268d6b7",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "j-k-rowling-b5212d8b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "louisa-may-alcott-3f6e52f0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "maya-angelou-d4a4a281",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "maya-angelou-47e880aa",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "paul-laurence-dunbar-058f9564",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "samuel-taylor-coleridge-a8d77959",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "sara-teasdale-ed3f3a93",
     "reason": "wording not found at source"
   },
   {
+    "id": "sara-teasdale-a679e609",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "sara-teasdale-da5d9323",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "sara-teasdale-809e82a0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "sara-teasdale-ee739354",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "sara-teasdale-f0290439",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "sara-teasdale-8899458b",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "sara-teasdale-327e138b",
@@ -260,44 +1016,348 @@
     "reason": "excluded: In The Bell Jar it follows a suicide attempt; unsafe context for the app"
   },
   {
+    "id": "theodore-roosevelt-15fc47bb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "theodore-roosevelt-e7c8cbd1",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "wendell-berry-40a9cc89",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "wendell-berry-a994e037",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "wendell-berry-2982d486",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "barack-obama-99111a4e",
     "reason": "excluded: Borrowed wording (June Jordan / \"Hopi elders\" text)"
+  },
+  {
+    "id": "barack-obama-b584ac13",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "barack-obama-8096b9d1",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jerome-k-jerome-69230acb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-775990c6",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "bertrand-russell-b9c8c883",
     "reason": "excluded: Doesn’t read like Russell; source not confirmed"
   },
   {
+    "id": "eckhart-tolle-e48d288f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "epicurus-005fd4f9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-8a45d6dc",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-6e1ef21f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-47d7413e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "swami-vivekananda-e9e6e804",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-76eec79d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "shunryu-suzuki-e1a68310",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "shunryu-suzuki-aa648c08",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-360c510f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "bertrand-russell-f87b65d2",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "seneca-7696416b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-0fe37721",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "charlotte-bronte-333f7ffc",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "robert-frost-9d2fc668",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-milton-69312b53",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jon-kabat-zinn-07356ef5",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "lao-tzu-70bb0115",
     "reason": "excluded: Loose modern rendering, not a translation of the text"
+  },
+  {
+    "id": "leo-buscaglia-d7839cfd",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "john-keats-d35b8645",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "william-wordsworth-932330b9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-117ef0c4",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "bertrand-russell-eefefe15",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thomas-a-kempis-3ae08631",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "lin-yutang-ce36f838",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "nelson-mandela-c11ffab0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "shunryu-suzuki-4bd0e766",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-c04647b0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-667f6922",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-muir-d2a3c3e5",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "robert-fulghum-87c0fc06",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-e185ba7c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "vincent-van-gogh-86bb783c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "leo-buscaglia-15c61c80",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "shunryu-suzuki-cbae46c0",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "henry-david-thoreau-29b036bd",
     "reason": "excluded: Popular line with no confirmed source in Thoreau"
+  },
+  {
+    "id": "leo-buscaglia-81f0c127",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-muir-8815afd7",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "johann-wolfgang-von-goethe-95c4530f",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "john-muir-8371d77e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-wordsworth-c7c67a98",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-wadsworth-longfellow-b109ae76",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "swami-vivekananda-2b6e767c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-70938d64",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "lin-yutang-1faa172c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-wordsworth-a87154c0",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paulo-coelho-add733c7",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jerome-k-jerome-2f41b0b6",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ralph-waldo-emerson-075a6577",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-e75f1c58",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-5e5d6950",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "dale-carnegie-86e4ec98",
     "reason": "excluded: Widely attributed to several people; origin unclear"
+  },
+  {
+    "id": "anne-morrow-lindbergh-58d5fc3c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jerome-k-jerome-1bc06e8e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "kenneth-grahame-74e0c709",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jon-kabat-zinn-d45ff5ea",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "seneca-7cf8e44d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-wordsworth-f7ffc089",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "reinhold-niebuhr-17fb5e36",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ralph-waldo-emerson-fbfe08e8",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "lin-yutang-e6b6415c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "epicurus-60b1bb54",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "marcus-aurelius-8963eec1",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "lin-yutang-6bce1881",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henri-nouwen-68f1d0af",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "alfred-tennyson-d10a20dc",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thomas-a-kempis-0f358874",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "katherine-mansfield-99cf9732",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "gerard-manley-hopkins-afd2a2fa",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "john-steinbeck-6f5e2737",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "harriet-beecher-stowe-16d2ab64",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "henry-david-thoreau-3f77ae36",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-van-dyke-2c561249",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "john-milton-343f7f66",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "anne-morrow-lindbergh-fb23af4b",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "marcus-aurelius-antoninus-17b2e0ff",
@@ -308,8 +1368,20 @@
     "reason": "excluded: Variant wording of a quote the mood screen dropped"
   },
   {
+    "id": "gautama-buddha-8cc8255e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "abraham-cowley-c31beb59",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "nhat-hanh-0af70d77",
     "reason": "duplicate"
+  },
+  {
+    "id": "james-o-fraser-8b980978",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "amit-ray-209359b5",
@@ -320,12 +1392,56 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "robin-wall-kimmerer-81e3486a",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "james-thomson-4d77f2a4",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "bishop-hall-92d8fdc2",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "joseph-campbell-28160b64",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "shunryu-suzuki-710324b3",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "george-granville-1st-baron-lansdowne-bb026672",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "samuel-johnson-aedc4883",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "margaret-wheatley-8ea501bc",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "walter-russell-61a68bc3",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-a81f91b4",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-somerset-maugham-b3bccbd3",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-22c9a64d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "bernard-shaw-b1482770",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "mary-frances-butts-569c6e4e",
@@ -336,8 +1452,24 @@
     "reason": "wording not found at source"
   },
   {
+    "id": "eckhart-tolle-9e0865bb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thomas-carlyle-1f3c82b2",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "nathaniel-cotton-2fa3f9c5",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "thomas-moore-6fb28314",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "charles-mackay-6304dfa7",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "robert-greene-92e74074",
@@ -348,8 +1480,24 @@
     "reason": "excluded: Close to stock aphorisms; originality not confirmed"
   },
   {
+    "id": "florence-scovel-shinn-220d27cf",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-godfrey-saxe-2d39353a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-byrom-cfff4b2c",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "william-shakespeare-3370444f",
     "reason": "excluded: Spoken by Iago (manipulative villain); misleading out of context"
+  },
+  {
+    "id": "henry-maudsley-e02633b2",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "richard-henry-stoddard-183f6aa5",
@@ -360,12 +1508,68 @@
     "reason": "excluded: Reads like a modern paraphrase of the Bhaddekaratta Sutta"
   },
   {
+    "id": "james-allen-c8d2df3a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thomas-moore-bd1ff2cb",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "shantideva-bc7d2002",
     "reason": "excluded: Widely shared rendering; wording not checked against a translation"
   },
   {
+    "id": "john-keats-20959868",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "frederic-gros-4e9818e9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "george-d-prentice-bc0d9375",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "l-p-jacks-32913286",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henry-kirk-white-7d90a48d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "celia-thaxter-9631c58f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "leonardo-da-vinci-8b0c5ecd",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "joanna-baillie-e894fa6e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "john-lubbock-776df67e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-67929fc9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-shakespeare-b4182213",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "james-beattie-23b1d570",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "william-gibson-8a4d9be7",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "nhat-hanh-4c3ec7f0",
@@ -380,16 +1584,88 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "alvah-bessie-22e5791a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thomas-carlyle-bd0d3e5a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "rollo-may-3c4b9fdd",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "paul-tillich-5e38357b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "sri-chinmoy-0db48954",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "thich-nhat-hanh-dffea120",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "stephen-colbert-b01d5515",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "william-shakespeare-0661364f",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "gordon-moore-25e29ad5",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "eckhart-tolle-f4f6b71e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "ivar-giaever-600d2d8a",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "franklin-d-roosevelt-6770b6fb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "lucretius-d4f4cb54",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "soren-kierkegaard-64a5b39c",
     "reason": "wording not found at source"
   },
   {
+    "id": "rebecca-solnit-e33813fc",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "marie-curie-b69586c9",
     "reason": "excluded: Widely quoted; original source not confirmed"
+  },
+  {
+    "id": "taylor-swift-2ecc030e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "george-washington-6ea9cd8b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "gordon-b-hinckley-91bbb889",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "henepola-gunaratana-768a40c3",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "samuel-smiles-45f97c0e",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "theodore-tilton-e1c9ab89",
@@ -400,12 +1676,52 @@
     "reason": "excluded: Known only second-hand (via Cardinal de Retz)"
   },
   {
+    "id": "christopher-morley-590776ff",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "john-gardiner-calkins-brainard-8ef65e13",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "william-ernest-henley-920d0bcb",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "santideva-ddb1546e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jonathan-swift-dec6c59f",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-shakespeare-9e6719f8",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "bill-watterson-b69d46ae",
     "reason": "excluded: Likely a Calvin and Hobbes character line, not Watterson speaking"
+  },
+  {
+    "id": "marcus-aurelius-e3d7474e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "jude-milhon-31d66a90",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "rachel-carson-0ca97669",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "denise-levertov-4b8c8303",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "horace-eed1e6dc",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "william-wordsworth-0a6b2dab",
@@ -424,8 +1740,28 @@
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
   },
   {
+    "id": "robert-louis-stevenson-64eed50b",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "stopford-a-brooke-dd67e450",
     "reason": "excluded: Too long for the smallest card at 12px (e2e/quote-dataset.spec.ts)"
+  },
+  {
+    "id": "james-a-garfield-b2740231",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "sanu-sharma-2355390b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "alfred-tennyson-e0c878b9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-saroyan-0f8833f4",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "william-cowper-49a6ca60",
@@ -440,8 +1776,20 @@
     "reason": "excluded: Quoting an \"ancient Chinese proverb\", not his own words"
   },
   {
+    "id": "j-m-usteri-3ef3a4f3",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "lewis-duncombe-cb2aafb6",
     "reason": "excluded: Proverb usually credited to David Everett; attribution unclear"
+  },
+  {
+    "id": "william-shakespeare-c697985e",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "mary-howitt-08e9aae2",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "eugene-f-ware-10f35f3c",
@@ -452,8 +1800,40 @@
     "reason": "wording not found at source"
   },
   {
+    "id": "edward-bulwer-lytton-97f2d2f9",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "michel-de-montaigne-92c2c09d",
+    "reason": "longer than 160 characters"
+  },
+  {
     "id": "nikos-kazantzakis-dff85105",
     "reason": "excluded: Addressed to a specific person; source work unclear"
+  },
+  {
+    "id": "rainer-maria-rilke-ce07fd3c",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "theodore-roosevelt-69ee0bea",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "agatha-christie-a27fe31b",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "william-makepeace-thackeray-3e80c97d",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "james-montgomery-3fe03799",
+    "reason": "longer than 160 characters"
+  },
+  {
+    "id": "mel-brooks-6ce0911e",
+    "reason": "longer than 160 characters"
   },
   {
     "id": "emily-dickinson-8216c60f",
