@@ -266,7 +266,9 @@
 }
 
 /* Cyan bloom around the orb. Its own layer with a fixed shadow, so breathing
-   only animates opacity (compositor-only, no repaint of the blurred shadow). */
+   only animates opacity (compositor-only, no repaint of the blurred shadow).
+   Stepped to about 10 changes a second: each one makes the browser blur the
+   glass again, and at this pace the steps can't be seen. */
 .halo {
   position: absolute;
   inset: 0;
@@ -275,7 +277,7 @@
   box-shadow: 0 0 56px color-mix(in srgb, var(--accent) 55%, transparent);
   opacity: 0.3;
   pointer-events: none;
-  animation: breathe 4.2s ease-in-out infinite;
+  animation: breathe 4.2s steps(20) infinite;
 }
 
 /* Paused from Profile: the glow rests at its quietest. */

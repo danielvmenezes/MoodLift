@@ -84,9 +84,9 @@ const RESOLUTION_SCALE = 0.6;
 const MAX_PIXEL_RATIO = 1.25;
 // Frame drawn when motion is reduced.
 const STATIC_TIME = 14;
-// The waves move slowly; ~30fps looks identical and halves GPU work, including
+// The waves move slowly; 24fps looks identical for far less GPU work, including
 // re-blurring every glass surface that sits on top of the canvas.
-const FRAME_INTERVAL_MS = 1000 / 30;
+const FRAME_INTERVAL_MS = 1000 / 24;
 
 // How much of the way to a new tint each frame moves: about two seconds in all.
 const TINT_EASE = 0.06;
@@ -97,17 +97,32 @@ function accentColor(): number[] {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 }
 
+/** Starts compiling without waiting for it: asking how it went blocks the page. */
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.error(gl.getShaderInfoLog(shader));
-    gl.deleteShader(shader);
-    return null;
-  }
   return shader;
+}
+
+/**
+ * Calls `then` once the program is ready. The first visit can take over a
+ * second to compile, so where the browser can do it in the background the page
+ * stays responsive and the CSS gradient shows until then.
+ */
+function whenLinked(gl: WebGLRenderingContext, program: WebGLProgram, then: (ok: boolean) => void) {
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const check = () => {
+    if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      timer = setTimeout(check, 16);
+      return;
+    }
+    then(gl.getProgramParameter(program, gl.LINK_STATUS) === true);
+  };
+  check();
+  return () => clearTimeout(timer);
 }
 
 export default function WaveBackground() {
@@ -160,97 +175,111 @@ export default function WaveBackground() {
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      canvas.dataset.wave = "fallback";
-      return;
-    }
-    gl.useProgram(program);
 
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const position = gl.getAttribLocation(program, "aPosition");
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-    const uTime = gl.getUniformLocation(program, "uTime");
-    const uTint = gl.getUniformLocation(program, "uTint");
-    const uResolution = gl.getUniformLocation(program, "uResolution");
-
-    canvas.dataset.wave = "webgl";
-
-    let frame = 0;
-    let lastDraw = -Infinity;
-    let lastTime = STATIC_TIME;
-    let start = performance.now();
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    let tint = tintRef.current ?? accentColor();
-    const draw = (time: number, ease = 1) => {
-      const target = tintRef.current ?? tint;
-      tint = tint.map((v, i) => v + (target[i] - v) * ease);
-      gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
-      gl.uniform1f(uTime, time);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * RESOLUTION_SCALE;
-      const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-      const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl.viewport(0, 0, width, height);
+    let stop = () => {};
+    const cancel = whenLinked(gl, program, (ok) => {
+      if (ok) stop = run(canvas, gl, program);
+      else {
+        console.error(gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs));
+        canvas.dataset.wave = "fallback";
       }
-      gl.uniform2f(uResolution, width, height);
-      if (motionQuery.matches) draw(STATIC_TIME);
-      else if (stillRef.current) draw(lastTime);
-    };
-
-    const loop = (now: number) => {
-      if (now - lastDraw >= FRAME_INTERVAL_MS) {
-        lastDraw = now;
-        lastTime = STATIC_TIME + (now - start) / 1000;
-        draw(lastTime, TINT_EASE);
-      }
-      frame = requestAnimationFrame(loop);
-    };
-
-    const applyMotionPreference = () => {
-      cancelAnimationFrame(frame);
-      if (motionQuery.matches) {
-        canvas.dataset.waveAnimating = "false";
-        draw(STATIC_TIME);
-      } else if (stillRef.current) {
-        // Paused by choice: hold the current frame rather than jump.
-        canvas.dataset.waveAnimating = "false";
-        draw(lastTime);
-      } else {
-        canvas.dataset.waveAnimating = "true";
-        // Carry on from the held frame instead of skipping ahead.
-        start = performance.now() - (lastTime - STATIC_TIME) * 1000;
-        frame = requestAnimationFrame(loop);
-      }
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
-    applyMotionPreference();
-    applyRef.current = applyMotionPreference;
-    motionQuery.addEventListener("change", applyMotionPreference);
+    });
 
     return () => {
-      applyRef.current = () => {};
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      motionQuery.removeEventListener("change", applyMotionPreference);
-      gl.deleteBuffer(buffer);
+      cancel();
+      stop();
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
+
+    /** Draws until the returned function is called. */
+    function run(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, program: WebGLProgram) {
+      gl.useProgram(program);
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, "aPosition");
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+      const uTime = gl.getUniformLocation(program, "uTime");
+      const uTint = gl.getUniformLocation(program, "uTint");
+      const uResolution = gl.getUniformLocation(program, "uResolution");
+
+      canvas.dataset.wave = "webgl";
+
+      let frame = 0;
+      let lastDraw = -Infinity;
+      let lastTime = STATIC_TIME;
+      let start = performance.now();
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let tint = tintRef.current ?? accentColor();
+      const draw = (time: number, ease = 1) => {
+        const target = tintRef.current ?? tint;
+        tint = tint.map((v, i) => v + (target[i] - v) * ease);
+        gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
+        gl.uniform1f(uTime, time);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+
+      const resize = () => {
+        const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * RESOLUTION_SCALE;
+        const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+        const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          gl.viewport(0, 0, width, height);
+        }
+        gl.uniform2f(uResolution, width, height);
+        if (motionQuery.matches) draw(STATIC_TIME);
+        else if (stillRef.current) draw(lastTime);
+      };
+
+      const loop = (now: number) => {
+        if (now - lastDraw >= FRAME_INTERVAL_MS) {
+          lastDraw = now;
+          lastTime = STATIC_TIME + (now - start) / 1000;
+          draw(lastTime, TINT_EASE);
+        }
+        frame = requestAnimationFrame(loop);
+      };
+
+      const applyMotionPreference = () => {
+        cancelAnimationFrame(frame);
+        if (motionQuery.matches) {
+          canvas.dataset.waveAnimating = "false";
+          draw(STATIC_TIME);
+        } else if (stillRef.current) {
+          // Paused by choice: hold the current frame rather than jump.
+          canvas.dataset.waveAnimating = "false";
+          draw(lastTime);
+        } else {
+          canvas.dataset.waveAnimating = "true";
+          // Carry on from the held frame instead of skipping ahead.
+          start = performance.now() - (lastTime - STATIC_TIME) * 1000;
+          frame = requestAnimationFrame(loop);
+        }
+      };
+
+      const observer = new ResizeObserver(resize);
+      observer.observe(canvas);
+      resize();
+      applyMotionPreference();
+      applyRef.current = applyMotionPreference;
+      motionQuery.addEventListener("change", applyMotionPreference);
+
+      return () => {
+        applyRef.current = () => {};
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        motionQuery.removeEventListener("change", applyMotionPreference);
+        gl.deleteBuffer(buffer);
+      };
+    }
   }, []);
 
   return <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" data-testid="wave" />;
