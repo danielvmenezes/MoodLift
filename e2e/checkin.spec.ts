@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { brightestPixel, contrast } from "./contrast";
+import { asMember } from "./helpers";
 
 // A fixed Monday morning, so days and the week row are predictable.
 const MONDAY = new Date("2026-12-14T09:00:00");
@@ -22,6 +23,7 @@ async function answer(page: Page, level: string, reasons: string[]) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: MONDAY });
+  await asMember(page);
 });
 
 test("opens on the first visit of the day and walks through both screens", async ({ page }) => {

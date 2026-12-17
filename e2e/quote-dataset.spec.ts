@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { quoted } from "../src/lib/quote-marks";
-import { skipDailyCheckIn } from "./helpers";
+import { openAsMember } from "./helpers";
 
 type Row = { slug: string; text: string; form: "prose" | "verse" };
 
@@ -16,7 +16,7 @@ const quotes: Row[] = JSON.parse(
 test("every quote in the data set fits the smallest card at 12px", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile-small", "smallest viewport only");
   test.setTimeout(120_000);
-  await skipDailyCheckIn(page);
+  await openAsMember(page);
   await page.goto("/");
   const text = page.getByTestId("quote-text");
   await expect(page.getByTestId("quote-card")).toBeVisible();

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { brightestPixel, contrast } from "./contrast";
-import { skipDailyCheckIn } from "./helpers";
+import { openAsMember } from "./helpers";
 import quotes from "../data/quotes/quotes.json";
 
-test.beforeEach(({ page }) => skipDailyCheckIn(page));
+test.beforeEach(({ page }) => openAsMember(page));
 
 test("Profile links to the credits, and back", async ({ page }) => {
   await page.goto("/profile");

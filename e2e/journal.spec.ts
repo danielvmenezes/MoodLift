@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { brightestPixel, contrast } from "./contrast";
-import { skipDailyCheckIn } from "./helpers";
+import { openAsMember } from "./helpers";
 
-test.beforeEach(({ page }) => skipDailyCheckIn(page));
+test.beforeEach(({ page }) => openAsMember(page));
 
 const LIMIT = 1000;
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
-import { skipDailyCheckIn } from "./helpers";
+import { asMember, openAsMember } from "./helpers";
 
 const isMoodFetch = (r: Request) => r.method() === "POST" && r.url().endsWith("/rpc/random_quotes_for_mood");
 const plain = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "");
@@ -12,6 +12,7 @@ async function answer(page: Page, level: string, reason: string) {
 }
 
 test("a check-in switches the quotes to ones that help that mood", async ({ page, context }) => {
+  await asMember(page);
   await page.goto("/");
   await expect(page.getByTestId("checkin")).toBeVisible();
   const response = page.waitForResponse((r) => isMoodFetch(r.request()));
@@ -48,7 +49,7 @@ test("a check-in switches the quotes to ones that help that mood", async ({ page
 });
 
 test("feeling better goes back to any quote and clears the cookie", async ({ page, context }) => {
-  await skipDailyCheckIn(page);
+  await openAsMember(page);
   await page.goto("/profile");
   await page.getByTestId("update-mood").click();
   await answer(page, "low", "empty");

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { brightestPixel, contrast } from "./contrast";
-import { skipDailyCheckIn } from "./helpers";
+import { openAsMember } from "./helpers";
 
-test.beforeEach(({ page }) => skipDailyCheckIn(page));
+test.beforeEach(({ page }) => openAsMember(page));
 
 test.describe("Main quote page", () => {
   test.beforeEach(async ({ page }) => {
