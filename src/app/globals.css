@@ -162,3 +162,27 @@ body {
 [data-level="rough"] {
   --level: var(--level-rough);
 }
+
+/* Today's mood shifts the accent, and the waves with it (WaveBackground reads
+   --accent): cool blue to settle worry, green for rest, soft violet to slow
+   down, warm amber for company. The dark base stays the same. Keep these as
+   six-digit hex, and light enough to read on the cards. */
+:root[data-mood="anxiety"] {
+  --accent: #7cc4ff;
+  --accent-edge: #3f7fb3;
+}
+
+:root[data-mood="burnout"] {
+  --accent: #86e3a8;
+  --accent-edge: #459a63;
+}
+
+:root[data-mood="overwhelm"] {
+  --accent: #bcb4ff;
+  --accent-edge: #7a70c4;
+}
+
+:root[data-mood="sadness"] {
+  --accent: #ffc98a;
+  --accent-edge: #b98444;
+}

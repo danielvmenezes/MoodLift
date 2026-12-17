@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTodaysMood } from "@/lib/checkins";
 import { useBackgroundCovered, useStill } from "@/lib/still";
 import styles from "./WaveBackground.module.css";
 
@@ -18,11 +19,10 @@ precision mediump float;
 
 uniform float uTime;
 uniform vec2 uResolution;
+uniform vec3 uTint; // the accent colour, which follows today's mood
 
 const vec3 TOP = vec3(0.024, 0.075, 0.082);    // #061315
 const vec3 BOTTOM = vec3(0.051, 0.184, 0.192); // #0d2f31
-const vec3 TEAL = vec3(0.10, 0.45, 0.47);
-const vec3 CYAN = vec3(0.243, 0.902, 0.902);   // #3ee6e6
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -44,8 +44,8 @@ void main() {
 
   // Soft cyan light pools for the glass to pick up.
   vec2 auv = vec2(uv.x * aspect, uv.y);
-  col += CYAN * 0.10 * bloom(auv, vec2(0.15 * aspect, 0.22 + 0.04 * sin(t * 0.21)), 0.08);
-  col += CYAN * 0.07 * bloom(auv, vec2(0.88 * aspect, 0.72 + 0.05 * cos(t * 0.17)), 0.06);
+  col += uTint * 0.10 * bloom(auv, vec2(0.15 * aspect, 0.22 + 0.04 * sin(t * 0.21)), 0.08);
+  col += uTint * 0.07 * bloom(auv, vec2(0.88 * aspect, 0.72 + 0.05 * cos(t * 0.17)), 0.06);
 
   // Broad translucent sheets — brightest at their crest, fading downward.
   for (int i = 0; i < 3; i++) {
@@ -56,8 +56,8 @@ void main() {
     float below = y - uv.y;
     float edge = smoothstep(-0.004, 0.004, below);
     float sheet = edge * exp(-max(below, 0.0) * 5.5);
-    col += TEAL * sheet * 0.075;
-    col += CYAN * exp(-abs(below) * 120.0) * 0.06;
+    col += 0.5 * uTint * sheet * 0.075;
+    col += uTint * exp(-abs(below) * 120.0) * 0.06;
   }
 
   // Thin glowing ribbons.
@@ -69,7 +69,7 @@ void main() {
     float d = abs(uv.y - y);
     float core = exp(-d * 260.0);
     float glow = exp(-d * 32.0);
-    col += CYAN * (core * 0.28 + glow * 0.035) * (0.6 + 0.4 * sin(fi * 1.3 + t * 0.3));
+    col += uTint * (core * 0.28 + glow * 0.035) * (0.6 + 0.4 * sin(fi * 1.3 + t * 0.3));
   }
 
   // Dither to avoid banding in the dark gradient.
@@ -87,6 +87,15 @@ const STATIC_TIME = 14;
 // The waves move slowly; ~30fps looks identical and halves GPU work, including
 // re-blurring every glass surface that sits on top of the canvas.
 const FRAME_INTERVAL_MS = 1000 / 30;
+
+// How much of the way to a new tint each frame moves: about two seconds in all.
+const TINT_EASE = 0.06;
+
+/** The page's --accent as 0–1 RGB. */
+function accentColor(): number[] {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+}
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
@@ -109,11 +118,21 @@ export default function WaveBackground() {
   const covered = useBackgroundCovered();
   const stillRef = useRef(still);
   const applyRef = useRef<() => void>(() => {});
+  const mood = useTodaysMood();
+  const tintRef = useRef<number[] | null>(null);
 
   useEffect(() => {
     stillRef.current = still || covered;
     applyRef.current();
   }, [still, covered]);
+
+  useEffect(() => {
+    // Sets the accent for the whole app (globals.css); the waves ease to it.
+    if (mood) document.documentElement.dataset.mood = mood;
+    else delete document.documentElement.dataset.mood;
+    tintRef.current = accentColor();
+    applyRef.current();
+  }, [mood]);
 
   useEffect(() => {
     // Lets CSS stop other ambient motion too (the orb's glow).
@@ -155,6 +174,7 @@ export default function WaveBackground() {
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
     const uTime = gl.getUniformLocation(program, "uTime");
+    const uTint = gl.getUniformLocation(program, "uTint");
     const uResolution = gl.getUniformLocation(program, "uResolution");
 
     canvas.dataset.wave = "webgl";
@@ -165,7 +185,11 @@ export default function WaveBackground() {
     let start = performance.now();
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const draw = (time: number) => {
+    let tint = tintRef.current ?? accentColor();
+    const draw = (time: number, ease = 1) => {
+      const target = tintRef.current ?? tint;
+      tint = tint.map((v, i) => v + (target[i] - v) * ease);
+      gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
       gl.uniform1f(uTime, time);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -188,7 +212,7 @@ export default function WaveBackground() {
       if (now - lastDraw >= FRAME_INTERVAL_MS) {
         lastDraw = now;
         lastTime = STATIC_TIME + (now - start) / 1000;
-        draw(lastTime);
+        draw(lastTime, TINT_EASE);
       }
       frame = requestAnimationFrame(loop);
     };
