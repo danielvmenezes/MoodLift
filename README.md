@@ -122,4 +122,6 @@ Wikiquote text is CC BY-SA, so `/credits` (linked from Profile) names the licenc
 
 Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set as environment variables. The secret key isn't needed there.
 
+`vercel.json` runs the server code in Tokyo (`hnd1`), next to the Supabase project (`ap-northeast-1`). If the database ever moves, move this with it: from the default US region each quote took about a second.
+
 `vercel.json` schedules a daily request to `/api/keep-awake`, which runs a few small queries. Supabase pauses free projects with too little activity in a week, and the app then falls back to its five bundled quotes. Supabase says a few queries a day is usually enough, but only a paid plan guarantees it.

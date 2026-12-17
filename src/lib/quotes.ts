@@ -1,5 +1,4 @@
 import type { Mood } from "./mood";
-import { supabase } from "./supabase";
 
 export type Quote = {
   id: string;
@@ -81,11 +80,18 @@ export async function fetchRandomQuotes(
   { mood = null, exclude = [] }: { mood?: Mood | null; exclude?: string[] } = {},
 ): Promise<Quote[]> {
   const args = { n, exclude: exclude.filter((id) => /^\d+$/.test(id)).map(Number) };
-  const { data, error } = mood
-    ? await supabase.rpc("random_quotes_for_mood", { mood, ...args })
-    : await supabase.rpc("random_quotes", args);
-  if (error) throw error;
-  return (data as QuoteRow[]).map(toQuote);
+  // A plain request: the Supabase library is large, and this runs on every visit.
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/${mood ? "random_quotes_for_mood" : "random_quotes"}`,
+    {
+      method: "POST",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify(mood ? { mood, ...args } : args),
+    },
+  );
+  if (!response.ok) throw new Error(`Quotes request failed: ${response.status}`);
+  return ((await response.json()) as QuoteRow[]).map(toQuote);
 }
 
 /** The fallback quotes in random order. */
