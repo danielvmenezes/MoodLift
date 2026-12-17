@@ -95,6 +95,37 @@ test("creating an account brings this device's data, and another device gets it"
   await other.context().close();
 });
 
+test("signing in on another device doesn't ask for today's check-in again", async ({ page, browser }) => {
+  await enter(page, "/sign-up");
+  await page.goto("/profile");
+  await page.getByTestId("update-mood").click();
+  await page.getByTestId("level-good").click();
+  await page.getByTestId("checkin-continue").click();
+  await page.locator('[data-testid^="reason-"]').first().click();
+  await page.getByTestId("checkin-continue").click();
+  await expect.poll(() => accounts.tables.checkins.length).toBe(1);
+
+  // A device that hasn't asked today, and an account that's slow to answer.
+  const context = await browser.newContext();
+  await accounts.attach(context);
+  const other = await context.newPage();
+  await skipWelcome(other);
+  let answered = false;
+  await other.route("**/rest/v1/checkins*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.fallback();
+    answered = true;
+  });
+  await submit(other, "/sign-in");
+  await expect(other).toHaveURL(/:3000\/$/);
+  await expect(other.getByTestId("next-quote-button")).toBeEnabled();
+  // Opening at any point would keep it open, so one look at the end is enough.
+  await expect.poll(() => answered).toBe(true);
+  await other.waitForTimeout(500);
+  await expect(other.getByTestId("checkin")).toHaveCount(0);
+  await context.close();
+});
+
 test("new, edited and deleted entries reach the other device", async ({ page, browser }) => {
   await enter(page, "/sign-up");
   await write(page, "First");
