@@ -3,8 +3,8 @@
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { MIN_PASSWORD, hasDeviceData, signIn, signUp, useAccount } from "@/lib/account";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { MIN_PASSWORD, hasDeviceData, prepareSignIn, signIn, signUp, useAccount } from "@/lib/account";
 import styles from "./AuthForm.module.css";
 import card from "./ProfileView.module.css";
 
@@ -21,6 +21,8 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState<string | null>(null);
   const bringsData = useSyncExternalStore(noSubscribe, hasDeviceData, () => false);
   const creating = mode === "sign-up";
+
+  useEffect(prepareSignIn, []);
 
   // The page is kept alive after leaving it; the password shouldn't be.
   useLayoutEffect(

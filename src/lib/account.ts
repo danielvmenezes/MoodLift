@@ -1,4 +1,4 @@
-import { createClient, type AuthError, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import type { AuthError, Session, SupabaseClient } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
 import { breathingSync } from "./breathing";
 import { checkinsSync } from "./checkins";
@@ -81,15 +81,16 @@ export const hasDeviceData = () => ownerStore.read() === null && TABLES.some((ta
 
 // ---------- Client ----------
 
-let client: SupabaseClient | null = null;
+const AUTH_KEY = "moodlift:auth:v1";
+let client: Promise<SupabaseClient> | null = null;
 
-/** Browser only, and separate from the public quotes client, which has no session. */
-function db() {
-  return (client ??= createClient(
+async function connect() {
+  const { createClient } = await import("@supabase/supabase-js");
+  const created = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
-      auth: { storageKey: "moodlift:auth:v1", detectSessionInUrl: false },
+      auth: { storageKey: AUTH_KEY, detectSessionInUrl: false },
       // sync() has its own retry; the client's would keep "Sign out" waiting.
       db: { retry: false },
       global: {
@@ -98,7 +99,31 @@ function db() {
           fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
       },
     },
-  ));
+  );
+  created.auth.onAuthStateChange((_event, session) => onSession(session));
+  return created;
+}
+
+/**
+ * Browser only. The library is large, so it's loaded when someone has a session
+ * or is about to start one, not on every visit.
+ */
+function db(): Promise<SupabaseClient> {
+  return (client ??= connect().catch((error) => {
+    client = null; // Couldn't be downloaded; the next call tries again.
+    throw error;
+  }));
+}
+
+/** Gets the library ready while someone fills in the form. */
+export const prepareSignIn = () => void db().catch(() => {});
+
+function hasSavedSession() {
+  try {
+    return localStorage.getItem(AUTH_KEY) !== null;
+  } catch {
+    return false;
+  }
 }
 
 /** One tab at a time, so a slow fetch can't overwrite what another tab just saved. */
@@ -111,7 +136,8 @@ const exclusively = <T>(task: () => Promise<T>): Promise<T> =>
 async function push(table: SyncedTable, userId: string): Promise<boolean> {
   const pending = pendingFor(table.name);
   const onConflict = ["user_id", ...table.keyColumns].join(",");
-  const save = (rows: Row[]) => db().from(table.name).upsert(rows, { onConflict });
+  const supabase = await db();
+  const save = (rows: Row[]) => supabase.from(table.name).upsert(rows, { onConflict });
   const saves: { key: string; row: Row }[] = [];
   let ok = true;
 
@@ -121,7 +147,7 @@ async function push(table: SyncedTable, userId: string): Promise<boolean> {
       saves.push({ key, row: { ...row, user_id: userId } });
       continue;
     }
-    const { error } = await db().from(table.name).delete().match({ ...table.match(key), user_id: userId });
+    const { error } = await supabase.from(table.name).delete().match({ ...table.match(key), user_id: userId });
     if (error) ok = false;
     else settle(table.name, new Map([[key, at]]));
   }
@@ -148,10 +174,11 @@ async function push(table: SyncedTable, userId: string): Promise<boolean> {
 
 /** Every row of one table the device should have, or null if they couldn't be read. */
 async function fetchRows(table: SyncedTable, userId: string): Promise<Row[] | null> {
+  const supabase = await db();
   const since = table.since?.();
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
-    let query = db().from(table.name).select(table.columns).eq("user_id", userId);
+    let query = supabase.from(table.name).select(table.columns).eq("user_id", userId);
     if (since) query = query.gte(since.column, since.value);
     for (const column of table.keyColumns) query = query.order(column);
     const { data, error } = await query.range(from, from + PAGE - 1);
@@ -162,7 +189,7 @@ async function fetchRows(table: SyncedTable, userId: string): Promise<Row[] | nu
 }
 
 async function isCurrent(userId: string) {
-  const { data } = await db().auth.getSession();
+  const { data } = await (await db()).auth.getSession();
   return data.session?.user.id === userId && ownerStore.read() === userId;
 }
 
@@ -242,8 +269,20 @@ export function startAccount() {
   if (started) return;
   started = true;
   onQueued(() => void sync());
-  db().auth.onAuthStateChange((_event, session) => onSession(session));
-  window.addEventListener("online", () => void sync());
+  // connect() reports the saved session; without one there's nothing to load.
+  const resume = () => {
+    if (hasSavedSession()) void db().catch(() => {});
+  };
+  if (hasSavedSession()) resume();
+  else onSession(null);
+  // Signed in from another tab.
+  window.addEventListener("storage", (event) => {
+    if (event.key === AUTH_KEY) resume();
+  });
+  window.addEventListener("online", () => {
+    resume();
+    void sync();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void sync();
   });
@@ -255,6 +294,7 @@ export function startAccount() {
 // ---------- Actions ----------
 
 export const MIN_PASSWORD = 8;
+const OFFLINE = "Couldn’t connect. Check your internet and try again.";
 
 function explain(error: AuthError): string {
   switch (error.code) {
@@ -272,19 +312,23 @@ function explain(error: AuthError): string {
       return "Too many tries. Wait a few minutes, then try again.";
   }
   return error.name === "AuthRetryableFetchError"
-    ? "Couldn’t connect. Check your internet and try again."
+    ? OFFLINE
     : "Something went wrong. Try again in a moment.";
 }
 
 /** Returns what went wrong, or null once signed in. */
 export async function signIn(email: string, password: string): Promise<string | null> {
-  const { error } = await db().auth.signInWithPassword({ email, password });
+  const supabase = await db().catch(() => null);
+  if (!supabase) return OFFLINE;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   return error ? explain(error) : null;
 }
 
 /** Returns what went wrong, or null once the account exists and is signed in. */
 export async function signUp(email: string, password: string): Promise<string | null> {
-  const { data, error } = await db().auth.signUp({ email, password });
+  const supabase = await db().catch(() => null);
+  if (!supabase) return OFFLINE;
+  const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) return explain(error);
   // Only if "Confirm email" is on in Supabase, which the app doesn't expect.
   return data.session ? null : "Check your email for a link to finish creating your account.";
@@ -295,8 +339,9 @@ async function leave() {
   // They know about accounts; don't greet them with the welcome screen.
   skipWelcome();
   // Together, so clearing this device doesn't wait on the network.
+  const supabase = await db();
   await Promise.all([
-    db().auth.signOut({ scope: "local" }),
+    supabase.auth.signOut({ scope: "local" }),
     exclusively(async () => {
       ownerStore.write(null);
       pendingStore.write({});
@@ -317,7 +362,7 @@ export async function signOut(force = false): Promise<"done" | "unsaved"> {
 
 /** Deletes the account and everything in it. Returns false if it couldn't. */
 export async function deleteAccount(): Promise<boolean> {
-  const { error } = await db().rpc("delete_account");
+  const { error } = await (await db()).rpc("delete_account");
   if (error) return false;
   await leave();
   return true;
