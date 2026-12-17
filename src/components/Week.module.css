@@ -181,6 +181,7 @@
 }
 
 .work {
+  font-family: var(--font-sans-italic);
   font-style: italic;
 }
 

@@ -8,20 +8,32 @@ import Welcome from "@/components/Welcome";
 import "./liftkit-spacing.css";
 import "./globals.css";
 
-// Italic faces are loaded too: work titles and journal excerpts are italic,
-// and a browser-slanted upright face looks wrong.
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
+const inter = Inter({ variable: "--font-sans", subsets: ["latin"] });
 
 const lora = Lora({
   variable: "--font-serif",
   subsets: ["latin"],
-  style: ["normal", "italic"],
   fallback: ["Georgia", "serif"],
 });
+
+// Real italics, because a browser-slanted upright face looks wrong. Only the
+// journal and week pages use them, so they load there instead of everywhere.
+const interItalic = Inter({
+  variable: "--font-sans-italic",
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
+});
+
+const loraItalic = Lora({
+  variable: "--font-serif-italic",
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
+  fallback: ["Georgia", "serif"],
+});
+
+const fonts = [inter, lora, interItalic, loraItalic].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "MoodLift",
@@ -35,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${inter.variable} ${lora.variable}`}>
+    <html lang="en-GB" className={fonts}>
       <body>
         {/* Shared by every page, so kept-alive routes don't each run a canvas. */}
         <WaveBackground />
