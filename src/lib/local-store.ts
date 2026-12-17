@@ -44,6 +44,11 @@ export function localStore<T>(key: string, empty: T, parse: (value: unknown) => 
     listeners.forEach((listener) => listener());
   };
 
+  /** Writes only if the value differs, so a sync with no news re-renders nothing. */
+  const replace = (value: T) => {
+    if (JSON.stringify(value) !== JSON.stringify(read())) write(value);
+  };
+
   const subscribe = (listener: () => void) => {
     listeners.add(listener);
     const onStorage = (event: StorageEvent) => {
@@ -60,5 +65,5 @@ export function localStore<T>(key: string, empty: T, parse: (value: unknown) => 
   // hydration always matches; the stored value follows straight after.
   const useValue = () => useSyncExternalStore(subscribe, read, () => empty);
 
-  return { read, write, useValue };
+  return { read, write, replace, useValue };
 }

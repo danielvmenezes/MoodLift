@@ -1,9 +1,10 @@
 import { localStore } from "./local-store";
 import type { Quote } from "./quotes";
+import { cleanText, queueChange, toIso, type SyncedTable } from "./sync-queue";
 
 /**
- * Journal storage. For now everything stays in this browser's localStorage;
- * this module is the only thing that changes when entries move to Supabase.
+ * Journal storage. Entries are kept in this browser's localStorage, which is
+ * what the pages read, and copied to the account of whoever is signed in.
  */
 
 /** Most characters an entry can hold. */
@@ -108,6 +109,7 @@ export function addEntry(quote: Quote, text: string): JournalEntry | null {
     createdAt: new Date().toISOString(),
   };
   entriesStore.write([entry, ...entriesStore.read()]);
+  queueChange("journal_entries", entry.id);
   return entry;
 }
 
@@ -116,8 +118,54 @@ export function updateEntry(id: string, text: string) {
   if (isBlank(text)) return;
   const updatedAt = new Date().toISOString();
   entriesStore.write(entriesStore.read().map((e) => (e.id === id ? { ...e, text: clamp(text.trim()), updatedAt } : e)));
+  queueChange("journal_entries", id);
 }
 
 export function deleteEntry(id: string) {
   entriesStore.write(entriesStore.read().filter((e) => e.id !== id));
+  queueChange("journal_entries", id);
 }
+
+export const journalSync: SyncedTable = {
+  name: "journal_entries",
+  columns: "id, quote_id, quote_text, quote_form, quote_author, quote_work, text, created_at, updated_at",
+  keyColumns: ["id"],
+  keys: () => entriesStore.read().filter((e) => !isBlank(e.text)).map((e) => e.id),
+  toRow: (key) => {
+    const entry = entriesStore.read().find((e) => e.id === key);
+    if (!entry) return null;
+    const { id, quote, text, createdAt, updatedAt } = entry;
+    return {
+      id,
+      quote_id: quote.id,
+      quote_text: quote.text,
+      quote_form: quote.form,
+      quote_author: quote.author,
+      quote_work: quote.work,
+      text: cleanText(text),
+      created_at: createdAt,
+      updated_at: updatedAt ?? null,
+    };
+  },
+  match: (key) => ({ id: key }),
+  receive: (rows, pending) => {
+    const saved = parseEntries(
+      rows.map((r) => ({
+        id: r.id,
+        quote: { id: r.quote_id, text: r.quote_text, form: r.quote_form, author: r.quote_author, work: r.quote_work },
+        text: r.text,
+        createdAt: toIso(r.created_at),
+        ...(r.updated_at ? { updatedAt: toIso(r.updated_at) } : {}),
+      })),
+    );
+    entriesStore.replace(
+      [...saved.filter((e) => !pending.has(e.id)), ...entriesStore.read().filter((e) => pending.has(e.id))].sort(
+        (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+      ),
+    );
+  },
+  clear: () => {
+    entriesStore.write(NO_ENTRIES);
+    clearDraft();
+  },
+};
