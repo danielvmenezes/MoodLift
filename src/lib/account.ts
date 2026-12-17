@@ -252,12 +252,24 @@ function adopt(userId: string) {
   TABLES.forEach((table) => queueChange(table.name, ...table.keys()));
 }
 
+let settling: ReturnType<typeof setTimeout> | undefined;
+
+/** Stops waiting for the first sync once it has taken too long. */
+function settleInTime() {
+  clearTimeout(settling);
+  settling = setTimeout(() => {
+    if (!account.settled) update({ settled: true });
+  }, SETTLE_MS);
+}
+
 function onSession(session: Session | null) {
   if (!session) return update({ status: "out", id: null, email: null, saveFailed: false, settled: true });
   const { id, email } = session.user;
   // Also fires on every tab focus and token refresh, for the same person.
   if (account.id === id) return;
-  update({ status: "in", id, email: email ?? null });
+  // What the account holds isn't here yet, even if signed out was settled.
+  update({ status: "in", id, email: email ?? null, settled: false });
+  settleInTime();
   adopt(id);
   void sync();
 }
@@ -286,9 +298,7 @@ export function startAccount() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void sync();
   });
-  setTimeout(() => {
-    if (!account.settled) update({ settled: true });
-  }, SETTLE_MS);
+  settleInTime();
 }
 
 // ---------- Actions ----------
