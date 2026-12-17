@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MOODS } from "../src/lib/mood";
 import { weekPractices } from "../src/lib/practices";
-import { daysLeft, weekKey, weekRange, weekStart } from "../src/lib/week";
+import { daysLeft, malaysianWeek, weekKey, weekRange, weekStart } from "../src/lib/week";
 import { WEEKLY_PICKS } from "../src/lib/weekly-picks";
 import quotes from "../data/quotes/quotes.json";
 import { brightestPixel, contrast } from "./contrast";
@@ -32,6 +32,14 @@ test.describe("Week maths", () => {
     expect(weekKey(new Date(2025, 11, 29))).toBe("2026-W01");
     expect(weekStart(WEEK)).toEqual(new Date(2026, 11, 14));
     expect(weekStart("2026-W53")).toEqual(new Date(2026, 11, 28));
+  });
+
+  test("changes the quote's week at midnight on Monday in Malaysia", () => {
+    const at = (time: string) => malaysianWeek(new Date(time));
+    expect(at("2026-12-20T23:59:00+08:00")).toEqual({ week: WEEK, secondsLeft: 60 });
+    expect(at("2026-12-21T00:00:00+08:00")).toEqual({ week: "2026-W52", secondsLeft: 7 * 24 * 60 * 60 });
+    expect(at("2026-12-21T07:59:00+08:00").week).toBe("2026-W52"); // still Sunday in UTC
+    expect(at("2027-01-04T00:00:00+08:00").week).toBe("2027-W01");
   });
 
   test("shows the week's dates and counts down to the next one", () => {
@@ -116,7 +124,7 @@ test.describe("Week page", () => {
   test("tells the story behind a hand-picked quote, and nothing otherwise", async ({ page }) => {
     await openWeek(page);
     // The server picks by the real date, not the page's fixed clock.
-    const pick = WEEKLY_PICKS[weekKey(new Date())];
+    const pick = WEEKLY_PICKS[malaysianWeek(new Date()).week];
     const note = page.getByTestId("week-quote-note");
     if (!pick) return expect(note).toHaveCount(0);
     await expect(note).toContainText(pick.note);
@@ -285,7 +293,7 @@ test.describe("Week page", () => {
       ["week-quote-note", 4.5],
     ] as const) {
       // Automatic picks have no note.
-      if (id === "week-quote-note" && !WEEKLY_PICKS[weekKey(new Date())]) continue;
+      if (id === "week-quote-note" && !WEEKLY_PICKS[malaysianWeek(new Date()).week]) continue;
       const color = await page
         .getByTestId(id)
         .evaluate((el) => getComputedStyle(el.querySelector("p") ?? el).color.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number));
