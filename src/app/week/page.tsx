@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import WeekQuote from "@/components/WeekQuote";
@@ -13,11 +13,16 @@ export const metadata: Metadata = {
   title: "This week · MoodLift",
 };
 
-// Which week it is depends on the request's date, so it's read at request
-// time; the quote itself is cached per week.
+// Which week it is, rechecked often enough that Monday's quote is at most an
+// hour late. Cached, so the page is ready before its tab is opened.
+async function currentWeek() {
+  "use cache";
+  cacheLife({ stale: 5 * 60, revalidate: 15 * 60, expire: 60 * 60 });
+  return weekKey(new Date());
+}
+
 async function QuoteOfTheWeek() {
-  await connection();
-  const week = weekKey(new Date());
+  const week = await currentWeek();
   return <WeekQuote quote={await weeklyQuote(week)} week={week} />;
 }
 

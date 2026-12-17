@@ -124,4 +124,6 @@ Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KE
 
 `vercel.json` runs the server code in Tokyo (`hnd1`), next to the Supabase project (`ap-northeast-1`). If the database ever moves, move this with it: from the default US region each quote took about a second.
 
+Every tab is loaded ahead in production, so switching is instant. That only works while each page is static or cached for at least five minutes: an uncached read, or `connection()`, makes its tab wait for the server on every tap. `npm run dev` doesn't load pages ahead, so test this with `npm run build && npm start`.
+
 `vercel.json` schedules a daily request to `/api/keep-awake`, which runs a few small queries. Supabase pauses free projects with too little activity in a week, and the app then falls back to its five bundled quotes. Supabase says a few queries a day is usually enough, but only a paid plan guarantees it.
