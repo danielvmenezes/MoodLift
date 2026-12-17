@@ -117,7 +117,7 @@ export default function ProfileView() {
         </button>
       </section>
 
-      <p className={styles.note}>Sign-in is coming later. Your check-ins stay on this device.</p>
+      <p className={styles.note}>Sign-in is coming later. Your check-ins are saved on this device; only today’s mood is sent, to choose your quotes.</p>
 
       {updating && <CheckIn mode="update" onClose={() => setUpdating(false)} />}
     </div>

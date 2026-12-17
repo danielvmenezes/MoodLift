@@ -1,13 +1,16 @@
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import QuoteView from "@/components/QuoteView";
 import SiteHeader from "@/components/SiteHeader";
+import { MOOD_COOKIE, toMood } from "@/lib/mood";
 import { fetchRandomQuotes, shuffledFallback } from "@/lib/quotes";
 import styles from "./page.module.css";
 
-// Fresh random quotes per request, streamed in after the static shell.
+// Fresh random quotes per request, matched to today's mood, streamed in after the static shell.
 async function Quotes() {
-  const initial = await fetchRandomQuotes(20).catch(() => shuffledFallback());
-  return <QuoteView initial={initial.length ? initial : shuffledFallback()} />;
+  const mood = toMood((await cookies()).get(MOOD_COOKIE)?.value);
+  const initial = await fetchRandomQuotes(20, { mood }).catch(() => []);
+  return <QuoteView initial={initial.length ? initial : shuffledFallback()} initialMood={mood} />;
 }
 
 export default function Home() {

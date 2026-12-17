@@ -1,3 +1,4 @@
+import type { Mood } from "./mood";
 import { supabase } from "./supabase";
 
 export type Quote = {
@@ -79,12 +80,18 @@ const toQuote = (row: QuoteRow): Quote => ({
   work: row.work,
 });
 
-/** A random batch from the database, skipping ids the viewer has just seen. */
-export async function fetchRandomQuotes(n: number, exclude: string[] = []): Promise<Quote[]> {
-  const { data, error } = await supabase.rpc("random_quotes", {
-    n,
-    exclude: exclude.filter((id) => /^\d+$/.test(id)).map(Number),
-  });
+/**
+ * A random batch from the database, skipping ids the viewer has just seen.
+ * With a mood, only quotes tagged as helping it.
+ */
+export async function fetchRandomQuotes(
+  n: number,
+  { mood = null, exclude = [] }: { mood?: Mood | null; exclude?: string[] } = {},
+): Promise<Quote[]> {
+  const args = { n, exclude: exclude.filter((id) => /^\d+$/.test(id)).map(Number) };
+  const { data, error } = mood
+    ? await supabase.rpc("random_quotes_for_mood", { mood, ...args })
+    : await supabase.rpc("random_quotes", args);
   if (error) throw error;
   return (data as QuoteRow[]).map(toQuote);
 }

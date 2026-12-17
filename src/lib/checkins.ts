@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { localStore } from "./local-store";
-import { LEVELS, MOODS, assessMood, type Intensity, type Level, type Mood } from "./mood";
+import { LEVELS, MOOD_COOKIE, assessMood, toMood, type Intensity, type Level, type Mood } from "./mood";
 
 /**
  * Mood check-ins, kept in this browser until sign-in exists. Like the
@@ -36,7 +36,7 @@ function parseCheckins(v: unknown): Checkin[] {
     if (typeof r.id !== "string" || typeof r.at !== "string" || typeof r.day !== "string") return [];
     if (!LEVELS.includes(r.level as Level)) return [];
     const reasons = Array.isArray(r.reasons) ? r.reasons.filter((x): x is string => typeof x === "string") : [];
-    const mood = MOODS.includes(r.mood as Mood) ? (r.mood as Mood) : null;
+    const mood = toMood(r.mood);
     const intensity = ["mild", "moderate", "strong"].includes(r.intensity as string)
       ? (r.intensity as Intensity)
       : null;
@@ -85,6 +85,13 @@ function newId() {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
+/** Shares today's mood with the server until local midnight (none clears it). */
+function writeMoodCookie(mood: Mood | null, now: Date) {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const expires = mood ? midnight : new Date(0);
+  document.cookie = `${MOOD_COOKIE}=${mood ?? ""}; path=/; expires=${expires.toUTCString()}; samesite=lax`;
+}
+
 /** Records a check-in, assessing its mood from the answers. */
 export function addCheckin(level: Level, reasons: string[]): Checkin {
   const now = new Date();
@@ -98,6 +105,7 @@ export function addCheckin(level: Level, reasons: string[]): Checkin {
   };
   const oldest = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - KEEP_DAYS));
   checkinsStore.write([checkin, ...checkinsStore.read().filter((c) => c.day > oldest)]);
+  writeMoodCookie(checkin.mood, now);
   markPrompted();
   return checkin;
 }
@@ -109,12 +117,21 @@ export function markPrompted() {
 
 const noSubscribe = () => () => {};
 
+const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
+
+/** Today's latest mood, null if there is none, undefined until it can be read. */
+export function useTodaysMood(): Mood | null | undefined {
+  const hydrated = useHydrated();
+  const checkins = useCheckins();
+  return hydrated ? (latestToday(checkins)?.mood ?? null) : undefined;
+}
+
 /**
  * Whether the daily check-in should open: not yet shown today and no
  * check-in today. Always false on the server and during hydration.
  */
 export function useDailyPromptDue() {
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const prompted = promptedStore.useValue();
   const checkins = useCheckins();
   if (!hydrated) return false;
