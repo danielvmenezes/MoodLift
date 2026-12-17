@@ -15,6 +15,7 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 - Bottom nav wired to Profile / Quotes / Week / Journal
 - Daily mood check-in and Profile page (today's mood, last 7 days)
 - Quotes matched to today's mood
+- Credits page: Wikiquote licence, copyright note, every author and source
 - Deployed to Vercel (moodlift-app.vercel.app)
 - Journal: private entries about a quote
 - Week page: quote of the week, box breathing, one small practice a day, weekly recap
@@ -23,7 +24,6 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 ## Milestone 1 — MVP
 
 - [ ] Interface changes to match the selected mood
-- [ ] Credits/attribution page: Wikiquote text is CC BY-SA, and `rights = 'copyrighted'` quotes are used as short quotations
 - [ ] "Not professional help" notice with a pointer to professional / crisis resources
 
 ## Milestone 2 — Accounts & curation
@@ -59,7 +59,7 @@ Development roadmap for the MoodLift web app. Status as of 17 Dec 2026.
 ## Needs decision
 
 - **Mood picker style.** The pitch describes a colourful, Kahoot-style picker, but the UI direction and advisor favour a darker, comforting look. Agree on how bright the picker and per-mood palettes should be.
-- **Quote rights.** Copyrighted authors (e.g. Steinbeck, Oliver, Lamott) are fine in small numbers. A database of thousands needs a sourcing and attribution policy, especially if quotes come from public APIs.
+- **Quote rights.** Copyrighted authors (e.g. Steinbeck, Oliver, Lamott) are fine in small numbers, but 927 of the 1,218 quotes are marked `copyrighted` (a cautious label: every translation counts, even of ancient authors). A set this size needs a sourcing and attribution policy, especially if quotes come from public APIs.
 
 ## Constraints
 

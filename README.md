@@ -97,7 +97,7 @@ node --env-file=.env.local scripts/quotes/load-mood-tags.ts  # unreviewed mood t
 
 `data/quotes/excluded.json` lists quotes dropped after review, each with the reason: doubtful attribution, unsuitable content, too long for the card, or not helpful for any of the four moods. Loading needs a server-only `SUPABASE_SECRET_KEY` in `.env.local`. Never give it a `NEXT_PUBLIC_` prefix.
 
-Wikiquote text is CC BY-SA, so a credits page is still to do. See `TODO.md` for the roadmap.
+Wikiquote text is CC BY-SA, so `/credits` (linked from Profile) names the licence and lists every author with links to the pages their quotes were checked against. It's built from `data/quotes/quotes.json` (`src/lib/credits.ts`), so it stays current when the data changes. See `TODO.md` for the roadmap.
 
 ## Deploying
 
