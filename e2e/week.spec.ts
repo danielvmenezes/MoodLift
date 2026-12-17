@@ -174,13 +174,16 @@ test.describe("Week page", () => {
     const orb = page.getByTestId("breathe-orb");
     await expect(page.getByTestId("breathe-count")).toHaveText("No sessions yet this week");
 
+    // Hold the clock and jump it, rather than play every frame of the minute:
+    // that took longer than the test's time limit on a busy machine.
+    await page.clock.pauseAt(new Date(WEDNESDAY.getTime() + 60 * 60_000));
     await page.getByTestId("breathe-start").click();
     await expect(label).toContainText("Breathe in");
     await expect(orb).toHaveAttribute("data-phase", "in");
-    await page.clock.runFor(4_000);
+    await page.clock.fastForward(4_500);
     await expect(label).toContainText("Hold");
     await expect(orb).toHaveAttribute("data-phase", "hold-in");
-    await page.clock.runFor(4_000);
+    await page.clock.fastForward(4_000);
     await expect(label).toContainText("Breathe out");
 
     // Stop cancels without counting.
@@ -189,7 +192,8 @@ test.describe("Week page", () => {
     await expect(page.getByTestId("breathe-count")).toHaveText("No sessions yet this week");
 
     await page.getByTestId("breathe-start").click();
-    await page.clock.runFor(65_000);
+    await expect(orb).toHaveAttribute("data-phase", "in");
+    await page.clock.fastForward(65_000);
     await expect(label).toHaveText("Nice. One minute of calm.");
     await expect(page.getByTestId("breathe-count")).toHaveText("1 session this week");
     await expect(page.getByTestId("breathe-start")).toHaveText("Breathe again");
