@@ -40,6 +40,9 @@ export type QuoteRecord = {
 /** A quote dropped after review (candidate id, or slug for card-fit drops). */
 export type Exclusion = { id: string; reason: string };
 
+/** Longest quote the app shows, in characters: a few lines, quick to take in on a hard day. */
+export const MAX_QUOTE_LENGTH = 160;
+
 /** The four moods MoodLift covers; keep in sync with the `moods` table. */
 export const MOODS = ["anxiety", "burnout", "overwhelm", "sadness"] as const;
 export const isMood = (m: string): m is (typeof MOODS)[number] => (MOODS as readonly string[]).includes(m);

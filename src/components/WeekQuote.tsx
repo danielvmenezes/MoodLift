@@ -62,6 +62,13 @@ export default function WeekQuote({ quote, week }: { quote: WeeklyQuote; week: s
         </figcaption>
       </figure>
 
+      {quote.note && (
+        <div className={styles.story} data-testid="week-quote-note">
+          <h3 className={styles.storyHeading}>Behind the quote</h3>
+          <p className={styles.storyText}>{quote.note}</p>
+        </div>
+      )}
+
       {quote.moods.length > 0 && (
         <p className={styles.helps} data-testid="week-quote-moods">
           <span className={styles.helpsLabel}>Helps when you feel</span>

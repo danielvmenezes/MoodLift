@@ -51,7 +51,7 @@ test("feeling better goes back to any quote and clears the cookie", async ({ pag
   await skipDailyCheckIn(page);
   await page.goto("/profile");
   await page.getByTestId("update-mood").click();
-  await answer(page, "rough", "empty");
+  await answer(page, "low", "empty");
   await expect(page.getByTestId("checkin")).toBeHidden();
   expect((await context.cookies()).find((c) => c.name === "moodlift-mood")?.value).toBe("burnout");
 

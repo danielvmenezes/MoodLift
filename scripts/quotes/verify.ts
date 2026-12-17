@@ -14,7 +14,7 @@
 import { join } from "node:path";
 import { authors } from "./authors.ts";
 import {
-  cachedFetch, CACHE, DATA, fetchWikitext, normalise, readJson, slugify, writeJson,
+  cachedFetch, CACHE, DATA, MAX_QUOTE_LENGTH, fetchWikitext, normalise, readJson, slugify, writeJson,
   type Candidate, type Exclusion, type QuoteRecord,
 } from "./common.ts";
 
@@ -132,6 +132,7 @@ for (const id of selection) {
   if (!c) { rejected.push({ id, reason: "unknown candidate id" }); continue; }
   if (/[a-z][.,;:!?][A-Z]/.test(c.text)) { rejected.push({ id, reason: "run-together lines" }); continue; }
   if (/\s(?:n[’']t|[’'](?:s|ll|d|re|ve|m))\b/.test(c.text)) { rejected.push({ id, reason: "old-style split contraction" }); continue; }
+  if (c.text.length > MAX_QUOTE_LENGTH) { rejected.push({ id, reason: `longer than ${MAX_QUOTE_LENGTH} characters` }); continue; }
   let slug = `${slugify(c.author)}-${slugify(c.text.split(/\s+/).slice(0, 5).join(" "))}`;
   // Excluded by id, or by slug for quotes the dataset e2e test found too long for the card.
   const why = excluded.get(id) ?? excluded.get(slug);

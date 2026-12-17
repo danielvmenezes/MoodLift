@@ -40,14 +40,6 @@ export const fallbackQuotes: Quote[] = [
     work: "Little Women",
   },
   {
-    // "Wild Geese", from Dream Work (1986) — the poem's closing sentence.
-    id: "lonely-1",
-    text: "Whoever you are, no matter how lonely,\nthe world offers itself to your imagination,\ncalls to you like the wild geese, harsh and exciting—\nover and over announcing your place\nin the family of things.",
-    form: "verse",
-    author: "Mary Oliver",
-    work: "Wild Geese",
-  },
-  {
     // Facebook post, 8 April 2015; repeated in her 2017 TED talk.
     id: "tired-1",
     text: "Almost everything will work again if you unplug it for a few minutes, including you.",

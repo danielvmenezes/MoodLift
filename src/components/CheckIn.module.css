@@ -26,7 +26,7 @@
   animation: dialogIn 250ms ease-out;
 }
 
-.dialog[data-step="done"] {
+.dialog[data-step="done"]:not([data-stay]) {
   animation: dialogOut 200ms ease-out 1200ms forwards;
 }
 
@@ -372,6 +372,27 @@
   font-size: var(--text-title-sm);
   font-weight: 600;
   color: var(--ink-muted);
+}
+
+.support {
+  margin: 0;
+  max-width: 32ch;
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.support a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.support a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 @keyframes slideIn {
