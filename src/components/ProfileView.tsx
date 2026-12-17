@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { lastNDays, todaysPath, useCheckins } from "@/lib/checkins";
 import { describe } from "@/lib/mood";
@@ -118,6 +119,10 @@ export default function ProfileView() {
       </section>
 
       <p className={styles.note}>Sign-in is coming later. Your check-ins are saved on this device; only today’s mood is sent, to choose your quotes.</p>
+
+      <Link href="/credits" className={styles.credits}>
+        Credits and quote sources
+      </Link>
 
       {updating && <CheckIn mode="update" onClose={() => setUpdating(false)} />}
     </div>
