@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import WeekQuote from "@/components/WeekQuote";
 import WeekView from "@/components/WeekView";
-import { weekKey } from "@/lib/week";
+import { malaysianWeek } from "@/lib/week";
 import { weeklyQuote } from "@/lib/weekly-quote";
 import weekStyles from "@/components/Week.module.css";
 import styles from "../scrolling-page.module.css";
@@ -13,12 +13,15 @@ export const metadata: Metadata = {
   title: "This week · MoodLift",
 };
 
-// Which week it is, rechecked often enough that Monday's quote is at most an
-// hour late. Cached, so the page is ready before its tab is opened.
+// Which week it is in Malaysia. Cached, so the page is ready before its tab is
+// opened, but never kept past Monday midnight. Five minutes is the shortest
+// life Next.js will still load ahead, so that's the most it can be late.
 async function currentWeek() {
   "use cache";
-  cacheLife({ stale: 5 * 60, revalidate: 15 * 60, expire: 60 * 60 });
-  return weekKey(new Date());
+  const { week, secondsLeft } = malaysianWeek(new Date());
+  const expire = Math.min(60 * 60, Math.max(5 * 60, secondsLeft));
+  cacheLife({ stale: 5 * 60, revalidate: Math.min(15 * 60, expire - 60), expire });
+  return week;
 }
 
 async function QuoteOfTheWeek() {

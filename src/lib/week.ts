@@ -24,6 +24,21 @@ export function weekKey(date: Date): string {
   return `${year}-W${String(week).padStart(2, "0")}`;
 }
 
+// Malaysia is UTC+8 all year, with no daylight saving.
+const MALAYSIA_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+/**
+ * The week it is in Malaysia, and the seconds until its next one starts. The
+ * quote of the week turns over on this, whatever time zone the server runs in.
+ */
+export function malaysianWeek(now: Date): { week: string; secondsLeft: number } {
+  const wall = new Date(now.getTime() + MALAYSIA_OFFSET_MS);
+  const week = weekKey(new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate()));
+  // 1 January 1970 was a Thursday, so Mondays fall three days before each whole week.
+  const intoWeek = (wall.getTime() + 3 * DAY_MS) % (7 * DAY_MS);
+  return { week, secondsLeft: Math.ceil((7 * DAY_MS - intoWeek) / 1000) };
+}
+
 /** Midnight on the Monday that starts week `key`. */
 export function weekStart(key: string): Date {
   const [, y, w] = /^(\d{4})-W(\d{2})$/.exec(key) ?? [];
