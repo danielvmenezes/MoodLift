@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { localStore } from "./local-store";
 import { LEVELS, MOOD_COOKIE, assessMood, toMood, type Intensity, type Level, type Mood } from "./mood";
-import { queueChange, toIso, type SyncedTable } from "./sync-queue";
+import { ownerStore, queueChange, toIso, type SyncedTable } from "./sync-queue";
 
 /**
  * Mood check-ins. Like the journal, they're kept in this browser and copied
@@ -46,10 +46,21 @@ function parseCheckins(v: unknown): Checkin[] {
 }
 
 const checkinsStore = localStore("moodlift:checkins:v1", NO_CHECKINS, parseCheckins);
-/** The local day the daily prompt was last shown (and answered or skipped). */
-const promptedStore = localStore<string | null>("moodlift:checkin-prompted:v1", null, (v) =>
-  typeof v === "string" ? v : null,
-);
+/**
+ * Which accounts dealt with the daily prompt (answered or skipped), and on
+ * which local day: someone else signing in on this device is still asked.
+ * Older versions stored only the day, which counts for anyone ("*").
+ */
+type Prompted = Record<string, string>;
+const ANYONE = "*";
+const promptedStore = localStore<Prompted>("moodlift:checkin-prompted:v1", {}, (v) => {
+  if (typeof v === "string") return { [ANYONE]: v };
+  if (!v || typeof v !== "object") return {};
+  return Object.fromEntries(Object.entries(v).filter(([, day]) => typeof day === "string"));
+});
+
+const promptedFor = (prompted: Prompted, day: string, account: string | null) =>
+  prompted[ANYONE] === day || (account !== null && prompted[account] === day);
 
 /** Every check-in, newest first. */
 export const useCheckins = checkinsStore.useValue;
@@ -116,31 +127,50 @@ export function addCheckin(level: Level, reasons: string[]): Checkin {
 
 /** The daily prompt has been dealt with today (answered or skipped). */
 export function markPrompted() {
-  promptedStore.write(localDay());
-}
-
-const noSubscribe = () => () => {};
-
-const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
-
-/** Today's latest mood, null if there is none, undefined until it can be read. */
-export function useTodaysMood(): Mood | null | undefined {
-  const hydrated = useHydrated();
-  const checkins = useCheckins();
-  return hydrated ? (latestToday(checkins)?.mood ?? null) : undefined;
+  const account = ownerStore.read();
+  if (!account) return;
+  const day = localDay();
+  // Earlier days no longer matter, so they're dropped.
+  const today = Object.entries(promptedStore.read()).filter(([, d]) => d === day);
+  promptedStore.replace({ ...Object.fromEntries(today), [account]: day });
 }
 
 /**
- * Whether the daily check-in should open: not yet shown today and no
- * check-in today. Always false on the server and during hydration.
+ * Today's local day, null on the server. Read again whenever the app comes back
+ * to the front, so a tab left open overnight still asks the next day (but never
+ * interrupts someone who is using it at midnight).
+ */
+function subscribeToDay(listener: () => void) {
+  // React re-renders only if the day it reads has changed.
+  document.addEventListener("visibilitychange", listener);
+  window.addEventListener("focus", listener);
+  return () => {
+    document.removeEventListener("visibilitychange", listener);
+    window.removeEventListener("focus", listener);
+  };
+}
+
+const useToday = () => useSyncExternalStore(subscribeToDay, () => localDay(), () => null);
+
+/** Today's latest mood, null if there is none, undefined until it can be read. */
+export function useTodaysMood(): Mood | null | undefined {
+  const today = useToday();
+  const checkins = useCheckins();
+  return today === null ? undefined : (checkins.find((c) => c.day === today)?.mood ?? null);
+}
+
+/**
+ * Whether the daily check-in should open: not yet dealt with today by the
+ * account on this device, and no check-in today. Always false on the server
+ * and during hydration.
  */
 export function useDailyPromptDue() {
-  const hydrated = useHydrated();
+  const today = useToday();
   const prompted = promptedStore.useValue();
+  const owner = ownerStore.useValue();
   const checkins = useCheckins();
-  if (!hydrated) return false;
-  const today = localDay();
-  return prompted !== today && !checkins.some((c) => c.day === today);
+  if (!today) return false;
+  return !promptedFor(prompted, today, owner) && !checkins.some((c) => c.day === today);
 }
 
 export const checkinsSync: SyncedTable = {
@@ -166,7 +196,5 @@ export const checkinsSync: SyncedTable = {
   clear: () => {
     checkinsStore.write(NO_CHECKINS);
     writeMoodCookie(null, new Date());
-    // Signing out shouldn't make the daily check-in pop up again.
-    markPrompted();
   },
 };

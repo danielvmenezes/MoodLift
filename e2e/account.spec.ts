@@ -13,12 +13,15 @@ test.beforeEach(async ({ context, page }) => {
   await skipWelcome(page);
 });
 
-/** Another browser with nothing in it, talking to the same accounts. */
-async function newDevice(browser: Browser) {
+/**
+ * Another browser with nothing in it, talking to the same accounts. With
+ * `checkIn`, the daily check-in isn't marked as done before every load.
+ */
+async function newDevice(browser: Browser, { checkIn = false } = {}) {
   const context = await browser.newContext();
   await accounts.attach(context);
   const page = await context.newPage();
-  await skipDailyCheckIn(page);
+  if (!checkIn) await skipDailyCheckIn(page);
   await skipWelcome(page);
   return page;
 }
@@ -31,12 +34,23 @@ async function submit(page: Page, path: "/sign-up" | "/sign-in", email = EMAIL, 
   await page.getByTestId("auth-form").getByRole("button", { name: path === "/sign-up" ? "Create account" : "Sign in" }).click();
 }
 
-async function enter(page: Page, path: "/sign-up" | "/sign-in", email = EMAIL) {
+/** Signs up or in and waits for the quote page. */
+async function arrive(page: Page, path: "/sign-up" | "/sign-in", email = EMAIL) {
   await submit(page, path, email);
   await expect(page).toHaveURL(/:3000\/$/);
+}
+
+async function enter(page: Page, path: "/sign-up" | "/sign-in", email = EMAIL) {
+  await arrive(page, path, email);
   await page.goto("/profile");
   await expect(page.getByTestId("account-email")).toHaveText(email);
   await expect(page.getByTestId("account-saved")).toHaveText("Everything is saved to your account.");
+}
+
+async function signOut(page: Page) {
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByTestId("account")).toHaveAttribute("data-status", "out");
 }
 
 async function write(page: Page, text: string) {
@@ -106,10 +120,7 @@ test("signing in on another device doesn't ask for today's check-in again", asyn
   await expect.poll(() => accounts.tables.checkins.length).toBe(1);
 
   // A device that hasn't asked today, and an account that's slow to answer.
-  const context = await browser.newContext();
-  await accounts.attach(context);
-  const other = await context.newPage();
-  await skipWelcome(other);
+  const other = await newDevice(browser, { checkIn: true });
   let answered = false;
   await other.route("**/rest/v1/checkins*", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -123,7 +134,49 @@ test("signing in on another device doesn't ask for today's check-in again", asyn
   await expect.poll(() => answered).toBe(true);
   await other.waitForTimeout(500);
   await expect(other.getByTestId("checkin")).toHaveCount(0);
-  await context.close();
+  await other.context().close();
+});
+
+test("each account on a device gets its own daily check-in", async ({ browser }) => {
+  const page = await newDevice(browser, { checkIn: true });
+  const checkin = page.getByTestId("checkin");
+
+  await arrive(page, "/sign-up");
+  await expect(checkin).toBeVisible();
+  await page.getByRole("button", { name: "Skip for today" }).click();
+  await signOut(page);
+  await expect(checkin).toHaveCount(0);
+
+  // Someone else on the same device, the same day, is still asked.
+  await arrive(page, "/sign-up", "alex@example.com");
+  await expect(checkin).toBeVisible();
+  await page.getByRole("button", { name: "Skip for today" }).click();
+  await signOut(page);
+
+  // Coming back: skipping still counts for today, once the account has answered.
+  const synced = page.waitForResponse("**/rest/v1/checkins*");
+  await arrive(page, "/sign-in");
+  await synced;
+  await expect(page.getByTestId("next-quote-button")).toBeEnabled();
+  await expect(checkin).toHaveCount(0);
+  await page.context().close();
+});
+
+test("an account made after deleting another is asked to check in", async ({ browser }) => {
+  const page = await newDevice(browser, { checkIn: true });
+  const checkin = page.getByTestId("checkin");
+
+  await arrive(page, "/sign-up");
+  await expect(checkin).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await expect(page.getByTestId("account")).toHaveAttribute("data-status", "out");
+
+  await arrive(page, "/sign-up", "alex@example.com");
+  await expect(checkin).toBeVisible();
+  await page.context().close();
 });
 
 test("new, edited and deleted entries reach the other device", async ({ page, browser }) => {
@@ -155,9 +208,7 @@ test("signing out clears this device, and the next person sees none of it", asyn
   await enter(page, "/sign-up");
   await write(page, "Sam's secret");
   await expect.poll(saved).toHaveLength(1);
-  await page.goto("/profile");
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByTestId("account")).toHaveAttribute("data-status", "out");
+  await signOut(page);
   await expect(page.getByRole("heading", { name: "Account" })).toBeFocused();
   await page.goto("/journal");
   await expect(page.getByTestId("sign-up-card")).toContainText("Your journal starts with an account");
@@ -168,9 +219,7 @@ test("signing out clears this device, and the next person sees none of it", asyn
   await expect(page.getByTestId("journal-empty")).toBeVisible();
   expect(saved()).toEqual(["Sam's secret"]);
 
-  await page.goto("/profile");
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByTestId("account")).toHaveAttribute("data-status", "out");
+  await signOut(page);
   await enter(page, "/sign-in");
   await page.goto("/journal");
   await expect(entries(page)).toContainText("Sam's secret");

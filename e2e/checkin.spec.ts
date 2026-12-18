@@ -100,6 +100,17 @@ test("Skip for today keeps it away until tomorrow", async ({ page }) => {
   await expect(checkin(page)).toBeVisible();
 });
 
+test("a tab left open overnight asks again once it's back in front", async ({ page }) => {
+  await page.goto("/");
+  await expect(checkin(page)).toBeVisible();
+  await page.getByRole("button", { name: "Skip for today" }).click();
+  await expect(checkin(page)).toHaveCount(0);
+
+  await page.clock.setSystemTime(dayAfter(MONDAY, 1));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(checkin(page)).toBeVisible();
+});
+
 test("Esc skips the daily check-in too", async ({ page }) => {
   await page.goto("/");
   await expect(checkin(page)).toBeVisible();
