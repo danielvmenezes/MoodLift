@@ -74,6 +74,13 @@ test("creating an account from the welcome screen opens everything", async ({ pa
   await expect(page.getByTestId("journal-sheet")).toBeVisible();
 });
 
+test("a tab left open overnight asks again once it's back in front", async ({ page }) => {
+  await skip(page);
+  await page.clock.setSystemTime(new Date("2026-12-15T09:00:00"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(prompt(page)).toHaveAttribute("data-reason", "welcome");
+});
+
 test("stops at the day's limit, even after a refresh", async ({ page, browserName }) => {
   await skip(page);
   const quotes = await readAll(page);
