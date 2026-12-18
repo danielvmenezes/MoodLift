@@ -1,4 +1,4 @@
-import { localDay } from "./checkins";
+import { localDay, useToday } from "./day";
 import { localStore } from "./local-store";
 import type { Quote } from "./quotes";
 
@@ -38,7 +38,12 @@ const store = localStore<Preview>("moodlift:preview:v1", NONE, (v) => {
 const today = (p: Preview) => (p === NONE || p.day !== localDay() ? NONE : p);
 const change = (part: Partial<Preview>) => store.write({ ...today(store.read()), day: localDay(), ...part });
 
-export const useWelcomeSkipped = () => today(store.useValue()).skipped;
+/** False until today is known, and again once a new day has come. */
+export function useWelcomeSkipped() {
+  const day = useToday();
+  const p = store.useValue();
+  return p.day === day && p.skipped;
+}
 export const skipWelcome = () => change({ skipped: true });
 
 export const seenToday = () => today(store.read()).seen;

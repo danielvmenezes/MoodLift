@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { latestToday, useCheckins } from "@/lib/checkins";
+import { latestOn, useCheckins } from "@/lib/checkins";
+import { useToday } from "@/lib/day";
 import { describe } from "@/lib/mood";
 import MoodBadge from "./MoodBadge";
 import styles from "./TodayMoodChip.module.css";
 
 /** Today's mood in the header, linking to Profile to update it. */
 export default function TodayMoodChip() {
-  const latest = latestToday(useCheckins());
+  const today = useToday();
+  const checkins = useCheckins();
+  const latest = today ? latestOn(checkins, today) : null;
   const pathname = usePathname();
   // Profile already shows it, large.
   if (!latest || pathname === "/profile") return null;
