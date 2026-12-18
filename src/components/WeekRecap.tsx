@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { sessionsInWeek, useBreathSessions } from "@/lib/breathing";
-import { localDay, useCheckins } from "@/lib/checkins";
+import { useCheckins } from "@/lib/checkins";
+import { localDay } from "@/lib/day";
 import { useJournalEntries } from "@/lib/journal";
 import { describe } from "@/lib/mood";
 import { usePracticeTicks } from "@/lib/practices";

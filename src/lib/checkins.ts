@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { localDay, useToday } from "./day";
 import { localStore } from "./local-store";
 import { LEVELS, MOOD_COOKIE, assessMood, toMood, type Intensity, type Level, type Mood } from "./mood";
 import { ownerStore, queueChange, toIso, type SyncedTable } from "./sync-queue";
@@ -22,12 +22,6 @@ export type Checkin = {
 
 const KEEP_DAYS = 60;
 const NO_CHECKINS: Checkin[] = [];
-
-/** The local calendar day of `date`, "YYYY-MM-DD". */
-export function localDay(date = new Date()) {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
 
 function parseCheckins(v: unknown): Checkin[] {
   if (!Array.isArray(v)) return NO_CHECKINS;
@@ -65,21 +59,14 @@ const promptedFor = (prompted: Prompted, day: string, account: string | null) =>
 /** Every check-in, newest first. */
 export const useCheckins = checkinsStore.useValue;
 
-// These only read the clock when there are check-ins, which is never the
-// case on the server (the store's server snapshot is empty).
-
-/** Today's check-ins, oldest first: the path their mood took today. */
-export function todaysPath(checkins: Checkin[]) {
-  if (checkins.length === 0) return NO_CHECKINS;
-  const today = localDay();
-  return checkins.filter((c) => c.day === today).reverse();
+/** The check-ins of `day`, oldest first: the path their mood took that day. */
+export function dayPath(checkins: Checkin[], day: string) {
+  return checkins.filter((c) => c.day === day).reverse();
 }
 
-/** The latest check-in made today, if any. */
-export function latestToday(checkins: Checkin[]) {
-  if (checkins.length === 0) return null;
-  const today = localDay();
-  return checkins.find((c) => c.day === today) ?? null;
+/** The latest check-in made on `day`, if any. */
+export function latestOn(checkins: Checkin[], day: string) {
+  return checkins.find((c) => c.day === day) ?? null;
 }
 
 /** The last `n` days, oldest first, each with that day's latest check-in. */
@@ -135,28 +122,11 @@ export function markPrompted() {
   promptedStore.replace({ ...Object.fromEntries(today), [account]: day });
 }
 
-/**
- * Today's local day, null on the server. Read again whenever the app comes back
- * to the front, so a tab left open overnight still asks the next day (but never
- * interrupts someone who is using it at midnight).
- */
-function subscribeToDay(listener: () => void) {
-  // React re-renders only if the day it reads has changed.
-  document.addEventListener("visibilitychange", listener);
-  window.addEventListener("focus", listener);
-  return () => {
-    document.removeEventListener("visibilitychange", listener);
-    window.removeEventListener("focus", listener);
-  };
-}
-
-const useToday = () => useSyncExternalStore(subscribeToDay, () => localDay(), () => null);
-
 /** Today's latest mood, null if there is none, undefined until it can be read. */
 export function useTodaysMood(): Mood | null | undefined {
   const today = useToday();
   const checkins = useCheckins();
-  return today === null ? undefined : (checkins.find((c) => c.day === today)?.mood ?? null);
+  return today === null ? undefined : (latestOn(checkins, today)?.mood ?? null);
 }
 
 /**
@@ -191,7 +161,8 @@ export const checkinsSync: SyncedTable = {
       ...checkinsStore.read().filter((c) => pending.has(c.id)),
     ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     checkinsStore.replace(merged);
-    writeMoodCookie(latestToday(merged)?.mood ?? null, new Date());
+    const now = new Date();
+    writeMoodCookie(latestOn(merged, localDay(now))?.mood ?? null, now);
   },
   clear: () => {
     checkinsStore.write(NO_CHECKINS);

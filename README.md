@@ -42,7 +42,7 @@ Entries and the draft are kept in the browser's `localStorage` (`src/lib/journal
 
 ## Mood check-in and Profile
 
-The first time the app opens each day, a two-screen check-in asks how you feel (Great, Good, Okay, Low or Rough) and then what's behind it (up to two reasons). It can be skipped for the day. Each account on a device is asked separately, so someone signing in after another person has checked in or skipped is still asked, and a tab left open overnight asks again when it's next brought to the front. Profile (in the bottom nav) shows today's mood, the path it took if you checked in again, and the last seven days, and has a button to update your mood when it changes.
+The first time the app opens each day, a two-screen check-in asks how you feel (Great, Good, Okay, Low or Rough) and then what's behind it (up to two reasons). It can be skipped for the day. Each account on a device is asked separately, so someone signing in after another person has checked in or skipped is still asked, and a tab left open overnight asks again when it's next brought to the front. The same goes for the rest of what depends on the day (today's mood and its colour, the welcome screen without an account), via `useToday` in `src/lib/day.ts`. Profile (in the bottom nav) shows today's mood, the path it took if you checked in again, and the last seven days, and has a button to update your mood when it changes.
 
 The answers become one of the four moods in `public.moods` (`src/lib/mood.ts`):
 

@@ -2,9 +2,10 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { usePreview } from "@/lib/account";
-import { lastNDays, todaysPath, useCheckins } from "@/lib/checkins";
+import { dayPath, lastNDays, useCheckins } from "@/lib/checkins";
+import { useToday } from "@/lib/day";
 import { describe } from "@/lib/mood";
 import { setStill, useStill } from "@/lib/still";
 import AccountCard from "./AccountCard";
@@ -13,22 +14,22 @@ import MoodBadge from "./MoodBadge";
 import { LEVEL_ICONS } from "./moodIcons";
 import styles from "./ProfileView.module.css";
 
-const noSubscribe = () => () => {};
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
 const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 export default function ProfileView() {
   const checkins = useCheckins();
   // Check-ins are read from this browser and depend on today's date, so render
-  // them only once React has taken over (tests wait for it too).
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // them only once React has taken over (tests wait for it too). The day is
+  // read again when the app comes back to the front.
+  const today = useToday();
   const [updating, setUpdating] = useState(false);
   const still = useStill();
   const preview = usePreview();
 
-  if (!hydrated) return <div className={styles.profile} data-testid="profile" data-hydrated="false" />;
+  if (!today) return <div className={styles.profile} data-testid="profile" data-hydrated="false" />;
 
-  const path = todaysPath(checkins);
+  const path = dayPath(checkins, today);
   const latest = path.at(-1) ?? null;
   const week = lastNDays(checkins, 7);
 
