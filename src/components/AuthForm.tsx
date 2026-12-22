@@ -1,11 +1,11 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MIN_PASSWORD, hasDeviceData, prepareSignIn, signIn, signUp, useAccount } from "@/lib/account";
 import styles from "./AuthForm.module.css";
+import PasswordField from "./PasswordField";
 import card from "./ProfileView.module.css";
 
 const noSubscribe = () => () => {};
@@ -16,6 +16,8 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const { status, email: signedInAs } = useAccount();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const confirmRef = useRef<HTMLInputElement>(null);
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +30,7 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   useLayoutEffect(
     () => () => {
       setPassword("");
+      setConfirm("");
       setVisible(false);
       setError(null);
     },
@@ -54,8 +57,13 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       onSubmit={async (event) => {
         event.preventDefault();
         if (busy) return;
-        setBusy(true);
         setError(null);
+        if (creating && confirm !== password) {
+          setError("The passwords don’t match.");
+          confirmRef.current?.focus();
+          return;
+        }
+        setBusy(true);
         const problem = await (creating ? signUp : signIn)(email.trim(), password);
         if (problem) setError(problem);
         else router.push("/");
@@ -77,40 +85,28 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={`${mode}-password`} className={styles.label}>
-          Password
-        </label>
-        <div className={styles.password}>
-          <input
-            id={`${mode}-password`}
-            className={styles.input}
-            type={visible ? "text" : "password"}
-            autoComplete={creating ? "new-password" : "current-password"}
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            minLength={creating ? MIN_PASSWORD : undefined}
-            aria-describedby={creating ? "password-hint" : undefined}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <button
-            type="button"
-            className={styles.reveal}
-            aria-label="Show password"
-            aria-pressed={visible}
-            onClick={() => setVisible(!visible)}
-          >
-            {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
-          </button>
-        </div>
-        {creating && (
-          <p id="password-hint" className={styles.hint}>
-            At least {MIN_PASSWORD} characters. Passwords can’t be reset yet, so keep it somewhere safe.
-          </p>
-        )}
-      </div>
+      <PasswordField
+        id={`${mode}-password`}
+        label="Password"
+        value={password}
+        onChange={setPassword}
+        autoComplete={creating ? "new-password" : "current-password"}
+        visible={visible}
+        onReveal={() => setVisible(!visible)}
+        minLength={creating ? MIN_PASSWORD : undefined}
+      />
+
+      {creating && (
+        <PasswordField
+          id="sign-up-confirm"
+          label="Confirm password"
+          value={confirm}
+          onChange={setConfirm}
+          autoComplete="new-password"
+          visible={visible}
+          inputRef={confirmRef}
+        />
+      )}
 
       <p role="alert" className={styles.error} data-testid="auth-error">
         {error}

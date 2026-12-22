@@ -313,6 +313,8 @@ function explain(error: AuthError): string {
     case "user_already_exists":
     case "email_exists":
       return "There’s already an account with that email. Sign in instead.";
+    case "same_password":
+      return "That’s already your password. Choose a new one.";
     case "weak_password":
       return "That password is too easy to guess. Try a longer one.";
     case "email_address_invalid":
@@ -342,6 +344,21 @@ export async function signUp(email: string, password: string): Promise<string | 
   if (error) return explain(error);
   // Only if "Confirm email" is on in Supabase, which the app doesn't expect.
   return data.session ? null : "Check your email for a link to finish creating your account.";
+}
+
+/** Returns what went wrong, or null once the password is changed. */
+export async function changePassword(current: string, next: string): Promise<string | null> {
+  const supabase = await db().catch(() => null);
+  if (!supabase) return OFFLINE;
+  if (!account.email) return "Something went wrong. Try again in a moment.";
+  // Checking the current password also starts a fresh session, which Supabase
+  // asks for before a password change (if "Secure password change" is on).
+  const check = await supabase.auth.signInWithPassword({ email: account.email, password: current });
+  if (check.error) {
+    return check.error.code === "invalid_credentials" ? "That isn’t your current password." : explain(check.error);
+  }
+  const { error } = await supabase.auth.updateUser({ password: next });
+  return error ? explain(error) : null;
 }
 
 /** Ends the session here and takes the account's data off this device. */

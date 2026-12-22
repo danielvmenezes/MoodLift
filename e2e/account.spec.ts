@@ -31,6 +31,7 @@ async function submit(page: Page, path: "/sign-up" | "/sign-in", email = EMAIL, 
   await expect(page.getByTestId("auth-form")).toHaveAttribute("data-ready", "true");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (path === "/sign-up") await page.getByLabel("Confirm password").fill(password);
   await page.getByTestId("auth-form").getByRole("button", { name: path === "/sign-up" ? "Create account" : "Sign in" }).click();
 }
 
@@ -286,6 +287,69 @@ test("the form explains what went wrong", async ({ page }) => {
   accounts.users.set(EMAIL, { id: "1", email: EMAIL, password: "x" });
   await submit(page, "/sign-up");
   await expect(page.getByTestId("auth-error")).toContainText("already an account");
+});
+
+test("creating an account needs the password typed twice", async ({ page }) => {
+  await page.goto("/sign-up");
+  await expect(page.getByTestId("auth-form")).toHaveAttribute("data-ready", "true");
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password").fill("a-different-password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(page.getByLabel("Confirm password")).toHaveAttribute("type", "text");
+  await page.getByTestId("auth-form").getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByTestId("auth-error")).toHaveText("The passwords don’t match.");
+  await expect(page.getByLabel("Confirm password")).toBeFocused();
+  expect(accounts.users.size).toBe(0);
+
+  await page.getByLabel("Confirm password").fill(PASSWORD);
+  await page.getByTestId("auth-form").getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/:3000\/$/);
+  expect(accounts.users.size).toBe(1);
+});
+
+test("the password can be changed from Profile", async ({ page }) => {
+  const NEW = "another-long-password";
+  await enter(page, "/sign-up");
+  const form = page.getByTestId("change-password");
+  const error = page.getByTestId("account-error");
+  const fill = async (current: string, next: string, confirm = next) => {
+    await form.getByLabel("Current password").fill(current);
+    await form.getByLabel("New password", { exact: true }).fill(next);
+    await form.getByLabel("Confirm new password").fill(confirm);
+    await form.getByRole("button", { name: "Save password" }).click();
+  };
+
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(form.getByLabel("Current password")).toBeFocused();
+  await fill(PASSWORD, NEW, "not-the-same-password");
+  await expect(error).toHaveText("The new passwords don’t match.");
+  await expect(form.getByLabel("Confirm new password")).toBeFocused();
+  await fill("a-wrong-password", NEW);
+  await expect(error).toHaveText("That isn’t your current password.");
+  await fill(PASSWORD, PASSWORD);
+  await expect(error).toHaveText("That’s already your password. Choose a new one.");
+
+  // Cancel forgets what was typed.
+  await form.getByRole("button", { name: "Cancel" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Change password" })).toBeFocused();
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(form.getByLabel("Current password")).toHaveValue("");
+  await expect(error).toBeEmpty();
+
+  await fill(PASSWORD, NEW);
+  await expect(page.getByTestId("password-changed")).toHaveText("Your password has been changed.");
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Change password" })).toBeFocused();
+  expect([...accounts.users.values()][0].password).toBe(NEW);
+
+  await signOut(page);
+  await submit(page, "/sign-in");
+  await expect(page.getByTestId("auth-error")).toHaveText("That email and password don’t match an account.");
+  await page.getByLabel("Password", { exact: true }).fill(NEW);
+  await page.getByTestId("auth-form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/:3000\/$/);
 });
 
 test("account screens fit, clear the nav and look right", async ({ page }, info) => {
