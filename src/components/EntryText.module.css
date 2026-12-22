@@ -15,7 +15,6 @@
   min-height: 144px;
   padding: var(--lk-size-sm) var(--lk-size-md);
   overflow: hidden;
-  resize: none;
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   background: rgba(0, 0, 0, 0.22);
@@ -34,6 +33,11 @@
   outline: none;
   border-color: color-mix(in srgb, var(--accent) 70%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* While the editor loads. */
+.loading {
+  opacity: 0.6;
 }
 
 .counter {

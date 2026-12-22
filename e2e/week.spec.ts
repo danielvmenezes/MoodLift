@@ -139,7 +139,7 @@ test.describe("Week page", () => {
     const sheet = page.getByTestId("journal-sheet");
     await expect(sheet).toBeVisible();
     await expect(page.getByTestId("journal-sheet-quote")).toContainText(author);
-    await page.locator("textarea:visible").fill("Carrying this one all week.");
+    await sheet.getByTestId("journal-text").fill("Carrying this one all week.");
     await page.getByTestId("journal-save").click();
     await expect(sheet).toBeHidden();
     const toast = page.getByTestId("journal-saved-toast").filter({ visible: true });

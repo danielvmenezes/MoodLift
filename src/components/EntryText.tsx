@@ -1,17 +1,25 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useId } from "react";
 import { JOURNAL_CHAR_LIMIT } from "@/lib/journal";
+import { visibleText } from "@/lib/journal-format";
 import styles from "./EntryText.module.css";
+
+// The same box while the editor loads, so nothing jumps.
+const RichEntryEditor = dynamic(() => import("./RichEntryEditor"), {
+  ssr: false,
+  loading: () => <div className={`${styles.input} ${styles.loading}`} aria-hidden="true" />,
+});
 
 // The counter warns from here on.
 const WARN_AT = 0.9;
 const fmt = new Intl.NumberFormat("en-GB");
 
 /**
- * The entry's text box and its character counter. Grows with its text so
- * the whole entry is always visible. Used by the writing sheet on the quote
- * page and when editing an entry in the journal.
+ * The entry's editor and its character counter, which counts what's shown,
+ * not the formatting. Used by the writing sheet on the quote page and when
+ * editing an entry in the journal. `value` and `onChange` are Markdown.
  */
 export default function EntryText({
   value,
@@ -22,34 +30,24 @@ export default function EntryText({
   onChange: (value: string) => void;
   autoFocus?: boolean;
 }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
   const id = useId();
-  const used = value.length;
+  const used = visibleText(value).length;
   const level = used >= JOURNAL_CHAR_LIMIT ? "full" : used >= JOURNAL_CHAR_LIMIT * WARN_AT ? "warn" : "ok";
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + 2}px`; // + top/bottom border
-  }, [value]);
 
   return (
     <div className={styles.field}>
-      <label htmlFor={`${id}-text`} className={styles.label}>
+      {/* A contenteditable isn't a form control, so the label focuses it by hand. */}
+      <label id={`${id}-label`} className={styles.label} onClick={() => document.getElementById(`${id}-text`)?.focus()}>
         What’s on your mind?
       </label>
-      <textarea
-        ref={ref}
-        id={`${id}-text`}
-        className={styles.input}
-        rows={5}
+      <RichEntryEditor
         value={value}
-        maxLength={JOURNAL_CHAR_LIMIT}
-        aria-describedby={`${id}-count`}
+        onChange={onChange}
+        id={`${id}-text`}
+        labelledBy={`${id}-label`}
+        describedBy={`${id}-count`}
         autoFocus={autoFocus}
-        data-testid="journal-text"
-        onChange={(event) => onChange(event.target.value)}
+        className={styles.input}
       />
       <p id={`${id}-count`} className={styles.counter} data-level={level} data-testid="journal-counter" aria-live="polite">
         {level === "full" && <span className={styles.full}>Limit reached · </span>}

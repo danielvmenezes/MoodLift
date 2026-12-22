@@ -32,8 +32,6 @@ export default function JournalSheet({
     const dialog = ref.current;
     if (!dialog || !open) return;
     if (!dialog.open) dialog.showModal();
-    // Straight to writing, rather than to the close button.
-    dialog.querySelector("textarea")?.focus();
     // Also runs when the page is hidden on navigation, so it never lingers.
     return () => {
       if (dialog.open) dialog.close();
@@ -57,7 +55,7 @@ export default function JournalSheet({
         onSubmit={(event) => {
           event.preventDefault();
           // Save stays pressable when empty; it just puts you in the text box.
-          if (isBlank(text)) return event.currentTarget.querySelector("textarea")?.focus();
+          if (isBlank(text)) return event.currentTarget.querySelector<HTMLElement>("[contenteditable]")?.focus();
           if (!quote || !addEntry(quote, text)) return;
           clearDraft();
           onSaved();
@@ -75,7 +73,16 @@ export default function JournalSheet({
 
         {quote && <QuoteExcerpt quote={quote} testId="journal-sheet-quote" />}
 
-        <EntryText value={text} onChange={(next) => quote && updateDraft(quote.id, next)} />
+        {/* Only while open: the editor loads when someone starts writing, and straight
+            into it rather than the close button. Keyed by quote, as it starts from that draft. */}
+        {open && (
+          <EntryText
+            key={quote?.id}
+            value={text}
+            onChange={(next) => quote && updateDraft(quote.id, next)}
+            autoFocus
+          />
+        )}
 
         <button type="submit" className={styles.save} aria-disabled={isBlank(text)} data-testid="journal-save">
           Save to journal

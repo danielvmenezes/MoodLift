@@ -7,10 +7,12 @@ import { usePreview } from "@/lib/account";
 import {
   deleteEntry,
   isBlank,
+  toggleEntryCheck,
   updateEntry,
   useJournalEntries,
   type JournalEntry,
 } from "@/lib/journal";
+import EntryContent from "./EntryContent";
 import EntryText from "./EntryText";
 import QuoteExcerpt from "./QuoteExcerpt";
 import SignUpCard from "./SignUpCard";
@@ -131,7 +133,7 @@ function Entry({ entry, onLastDeleted }: { entry: JournalEntry; onLastDeleted: (
             aria-label={`Edit entry from ${when}`}
             onSubmit={(event) => {
               event.preventDefault();
-              if (isBlank(text)) return event.currentTarget.querySelector("textarea")?.focus();
+              if (isBlank(text)) return event.currentTarget.querySelector<HTMLElement>("[contenteditable]")?.focus();
               updateEntry(entry.id, text);
               finishEditing();
             }}
@@ -147,7 +149,7 @@ function Entry({ entry, onLastDeleted }: { entry: JournalEntry; onLastDeleted: (
             </div>
           </form>
         ) : (
-          <p className={styles.text}>{entry.text}</p>
+          <EntryContent text={entry.text} className={styles.text} onToggle={(index) => toggleEntryCheck(entry.id, index)} />
         )}
       </article>
     </li>

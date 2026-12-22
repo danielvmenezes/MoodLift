@@ -1,3 +1,4 @@
+import { toggleCheck, visibleText } from "./journal-format";
 import { localStore } from "./local-store";
 import type { Quote } from "./quotes";
 import { cleanText, queueChange, toIso, type SyncedTable } from "./sync-queue";
@@ -7,8 +8,10 @@ import { cleanText, queueChange, toIso, type SyncedTable } from "./sync-queue";
  * what the pages read, and copied to the account of whoever is signed in.
  */
 
-/** Most characters an entry can hold. */
+/** Most characters an entry can hold, counting what's shown, not its formatting. */
 export const JOURNAL_CHAR_LIMIT = 1000;
+/** Most characters stored, formatting included (the database allows the same). */
+export const JOURNAL_STORED_LIMIT = 10000;
 
 export type JournalQuote = Pick<Quote, "id" | "text" | "form" | "author" | "work">;
 
@@ -28,9 +31,9 @@ type JournalDraft = { quoteId: string | null; text: string };
 const EMPTY_DRAFT: JournalDraft = { quoteId: null, text: "" };
 const NO_ENTRIES: JournalEntry[] = [];
 
-export const isBlank = (text: string) => text.trim() === "";
-/** Keeps text inside the limit, even if the limit ever shrinks. */
-const clamp = (text: string) => text.slice(0, JOURNAL_CHAR_LIMIT);
+export const isBlank = (text: string) => visibleText(text).trim() === "";
+/** Keeps text inside what can be stored. The editor stops at the shown limit. */
+const clamp = (text: string) => text.slice(0, JOURNAL_STORED_LIMIT);
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -118,6 +121,12 @@ export function updateEntry(id: string, text: string) {
   if (isBlank(text)) return;
   const updatedAt = new Date().toISOString();
   entriesStore.write(entriesStore.read().map((e) => (e.id === id ? { ...e, text: clamp(text.trim()), updatedAt } : e)));
+  queueChange("journal_entries", id);
+}
+
+/** Ticks or unticks a checklist item in a saved entry. Not an edit, so it isn't marked as one. */
+export function toggleEntryCheck(id: string, index: number) {
+  entriesStore.write(entriesStore.read().map((e) => (e.id === id ? { ...e, text: toggleCheck(e.text, index) } : e)));
   queueChange("journal_entries", id);
 }
 
