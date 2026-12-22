@@ -51,7 +51,6 @@ export default function Breathe({ week }: { week: string }) {
       <h2 id="breathe-heading" className={styles.cardHeading}>
         Breathe
       </h2>
-      <p className={styles.cardLead}>A minute of box breathing: in, hold, out, hold, four seconds each.</p>
 
       <div className={styles.orbStage}>
         <div
@@ -69,7 +68,7 @@ export default function Breathe({ week }: { week: string }) {
               </span>
             </>
           )}
-          {status === "done" && <span className={styles.orbPhase}>Nice. One minute of calm.</span>}
+          {status === "done" && <span className={styles.orbIdle}>Nice. One minute of calm.</span>}
           {status === "idle" && <span className={styles.orbIdle}>Ready when you are</span>}
         </p>
       </div>
