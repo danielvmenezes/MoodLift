@@ -1,0 +1,7 @@
+/* The title with the entry count on its baseline. */
+.intro {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--lk-size-sm);
+}
