@@ -106,16 +106,6 @@ export default function ProfileView() {
 
       {!preview && <AccountCard key="account" />}
 
-      <section className={styles.card} aria-labelledby="support-heading">
-        <h2 id="support-heading" className={styles.cardHeading}>
-          Need more than a quote?
-        </h2>
-        <p className={styles.support}>MoodLift isn’t professional help, but there are people you can talk to.</p>
-        <Link href="/support" className={styles.textLink}>
-          Get support
-        </Link>
-      </section>
-
       <section className={styles.card} aria-labelledby="settings-heading">
         <h2 id="settings-heading" className={styles.cardHeading}>
           Settings
@@ -125,7 +115,6 @@ export default function ProfileView() {
           role="switch"
           aria-checked={still}
           aria-labelledby="still-label"
-          aria-describedby="still-hint"
           className={styles.setting}
           data-testid="still-switch"
           onClick={() => setStill(!still)}
@@ -134,12 +123,19 @@ export default function ProfileView() {
             <span id="still-label" className={styles.settingLabel}>
               Pause moving background
             </span>
-            <span id="still-hint" className={styles.settingHint}>
-              Holds the waves and the glow around the quote button still.
-            </span>
           </span>
           <span className={styles.switch} aria-hidden="true" />
         </button>
+      </section>
+
+      <section className={styles.card} aria-labelledby="support-heading">
+        <h2 id="support-heading" className={styles.cardHeading}>
+          Need more than a quote?
+        </h2>
+        <p className={styles.support}>MoodLift isn’t professional help, but there are people you can talk to.</p>
+        <Link href="/support" className={styles.textLink}>
+          Get support
+        </Link>
       </section>
 
       <div className={styles.links}>
