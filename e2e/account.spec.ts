@@ -87,8 +87,6 @@ test("creating an account brings this device's data, and another device gets it"
     localStorage.setItem("moodlift:practices:v1", JSON.stringify({ "2099-W01": [0, 3] }));
   });
 
-  await page.goto("/sign-up");
-  await expect(page.getByTestId("auth-brings-data")).toBeVisible();
   await enter(page, "/sign-up");
   await expect.poll(saved).toEqual(["Written before signing up"]);
   expect(accounts.tables.checkins).toHaveLength(1);

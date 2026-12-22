@@ -109,15 +109,7 @@ export default function AccountCard() {
         Account
       </h2>
 
-      {status === "out" && (
-        <>
-          <p className={card.support}>
-            With an account you can read as many quotes as you like, check in with your mood and keep a private journal,
-            on any device you sign in to.
-          </p>
-          <AccountLinks />
-        </>
-      )}
+      {status === "out" && <AccountLinks />}
 
       {status === "in" && (
         <>

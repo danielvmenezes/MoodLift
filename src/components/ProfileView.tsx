@@ -132,7 +132,6 @@ export default function ProfileView() {
         <h2 id="support-heading" className={styles.cardHeading}>
           Need more than a quote?
         </h2>
-        <p className={styles.support}>MoodLift isn’t professional help, but there are people you can talk to.</p>
         <Link href="/support" className={styles.textLink}>
           Get support
         </Link>

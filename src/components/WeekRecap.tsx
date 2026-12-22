@@ -61,7 +61,7 @@ export default function WeekRecap({ week, today }: { week: string; today: number
 
       {empty ? (
         <p className={styles.cardLead} data-testid="recap-empty">
-          Your week starts here. Check in, write in your journal or take a minute to breathe, and it’ll show up.
+          Nothing yet this week.
         </p>
       ) : (
         <ul className={styles.stats} data-testid="recap-stats">

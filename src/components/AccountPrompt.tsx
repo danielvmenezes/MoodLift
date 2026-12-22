@@ -10,13 +10,12 @@ import screen from "./CheckIn.module.css";
 
 type Reason = "welcome" | "limit" | "journal";
 
-const COPY: Record<Reason, { icon: LucideIcon; title: string; text: string; skip: string; note?: string }> = {
+const COPY: Record<Reason, { icon: LucideIcon; title: string; text: string; skip: string }> = {
   welcome: {
     icon: Sparkles,
     title: "Welcome to MoodLift",
     text: "Create an account to get quotes that match your mood, check in each day and keep a private journal.",
     skip: "Skip for now",
-    note: `Without an account you can read ${PREVIEW_QUOTES} quotes a day, see the quote of the week and use the breathing exercise.`,
   },
   limit: {
     icon: Quote,
@@ -40,7 +39,7 @@ export default function AccountPrompt({ reason, onClose }: { reason: Reason; onC
   const ref = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const id = useId();
-  const { icon: Icon, title, text, skip, note } = COPY[reason];
+  const { icon: Icon, title, text, skip } = COPY[reason];
 
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -92,7 +91,6 @@ export default function AccountPrompt({ reason, onClose }: { reason: Reason; onC
           <button type="button" className={screen.skip} data-testid="account-prompt-skip" onClick={onClose}>
             {skip}
           </button>
-          {note && <p className={styles.note}>{note}</p>}
           {/* Running out of quotes shouldn't be the end of the road on a bad day. */}
           {reason === "limit" && (
             <p className={styles.note}>

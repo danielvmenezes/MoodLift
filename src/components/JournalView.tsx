@@ -178,18 +178,12 @@ export default function JournalView() {
       {/* Entries are read from this browser, so the server can't render them; showing
           "No entries yet" before they load would flash the wrong state. */}
       {preview && (
-        <SignUpCard title={entries.length ? "Keep these entries" : "Your journal starts with an account"}>
-          {entries.length
-            ? "They’re only on this device. Create an account to save them and write more."
-            : "Write about the quotes that stay with you. Other people using MoodLift can’t see your entries."}
-        </SignUpCard>
+        <SignUpCard title={entries.length ? "Keep these entries" : "Your journal starts with an account"} />
       )}
       {!hydrated || (entries.length === 0 && preview !== false) ? null : entries.length === 0 ? (
         <div className={styles.empty} data-testid="journal-empty">
           <NotebookPen size={28} strokeWidth={1.75} aria-hidden="true" />
-          <p>
-            No entries yet. Choose <strong>Journal</strong> under any quote to write about it.
-          </p>
+          <p>No entries yet.</p>
           <Link ref={emptyLink} href="/" className={styles.emptyLink}>
             Go to quotes
           </Link>

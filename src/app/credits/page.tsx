@@ -26,7 +26,6 @@ export default function CreditsPage() {
             Profile
           </Link>
           <h1 className={layout.title}>Credits</h1>
-          <p className={layout.subtitle}>Where the quotes come from, and who to thank for them.</p>
         </div>
 
         <section className={info.card} aria-labelledby="quotes-heading">

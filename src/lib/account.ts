@@ -76,9 +76,6 @@ export function usePreview(): boolean | undefined {
 
 export const useHasUnsavedChanges = () => Object.keys(pendingStore.useValue()).length > 0;
 
-/** Whether there's anything here to bring into a new account. */
-export const hasDeviceData = () => ownerStore.read() === null && TABLES.some((table) => table.keys().length > 0);
-
 // ---------- Client ----------
 
 const AUTH_KEY = "moodlift:auth:v1";

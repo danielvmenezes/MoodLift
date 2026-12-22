@@ -176,7 +176,7 @@ test("prompts and locked pages fit, are legible (WCAG AA) and look right", async
   await page.waitForTimeout(400);
   await fits();
   await shot("welcome");
-  const note = prompt(page).getByText(/^Without an account/);
+  const note = prompt(page).getByText(/^Create an account to get quotes/);
   const colour = await note.evaluate((el) => getComputedStyle(el).color.match(/[\d.]+/g)!.map(Number));
   // It hides the contents to measure, so put them back after.
   const bg = await brightestPixel(page, "account-prompt");

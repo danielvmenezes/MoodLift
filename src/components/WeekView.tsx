@@ -31,9 +31,7 @@ export default function WeekView() {
     return (
       <div className={styles.personal} data-testid="week-personal" data-hydrated="true">
         <Breathe week={week} />
-        <SignUpCard title="Make the week yours">
-          With an account you also get one small practice a day and a recap of your week.
-        </SignUpCard>
+        <SignUpCard title="Make the week yours" />
       </div>
     );
   }
