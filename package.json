@@ -9,7 +9,15 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@lexical/history": "0.54.0",
+    "@lexical/list": "0.54.0",
+    "@lexical/markdown": "0.54.0",
+    "@lexical/react": "0.54.0",
+    "@lexical/rich-text": "0.54.0",
+    "@lexical/selection": "0.54.0",
+    "@lexical/utils": "0.54.0",
     "@supabase/supabase-js": "2.119.2",
+    "lexical": "0.54.0",
     "lucide-react": "^1.73.0",
     "next": "16.4.6",
     "react": "19.3.0",

@@ -1,0 +1,106 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-xs);
+}
+
+.row,
+.group {
+  display: flex;
+  gap: var(--lk-size-2xs);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-xs);
+  padding: var(--lk-size-xs);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.22);
+  container-type: inline-size;
+}
+
+.styles {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--lk-size-3xs);
+}
+
+/* Two by two where four don't fit, rather than cutting the last one off. */
+@container (max-width: 300px) {
+  .styles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--lk-size-xs);
+}
+
+.button,
+.style {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--lk-size-xs);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--fill-raised);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.style {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+/* Each style button previews its style. */
+.style[data-style="title"] {
+  font-family: var(--font-serif);
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+}
+
+.style[data-style="heading"] {
+  font-weight: 700;
+}
+
+.style[data-style="subheading"] {
+  font-weight: 600;
+}
+
+.button[aria-pressed="true"],
+.style[aria-pressed="true"],
+.button[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--ink);
+}
+
+.mark {
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.button:focus-visible,
+.style:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .button:hover,
+  .style:hover {
+    background: var(--fill-strong);
+  }
+}
