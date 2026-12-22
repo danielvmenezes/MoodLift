@@ -108,6 +108,32 @@ test("creating an account brings this device's data, and another device gets it"
   await other.context().close();
 });
 
+test("formatting and ticked checklist items reach the account and other devices", async ({ page, browser }) => {
+  await enter(page, "/sign-up");
+  await page.goto("/");
+  await expect(page.getByTestId("next-quote-button")).toBeEnabled();
+  await page.getByTestId("journal-button").click();
+  const sheet = page.getByTestId("journal-sheet");
+  await expect(sheet.getByTestId("journal-text")).toBeFocused();
+  await page.keyboard.type("**Errands**");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("[ ] post office");
+  await sheet.getByTestId("journal-save").click();
+  await expect(sheet).toBeHidden();
+  await expect.poll(saved).toEqual(["**Errands**\n- [ ] post office"]);
+
+  await page.goto("/journal");
+  await entries(page).getByRole("checkbox", { name: "post office" }).check();
+  await expect.poll(saved).toEqual(["**Errands**\n- [x] post office"]);
+
+  const other = await newDevice(browser);
+  await enter(other, "/sign-in");
+  await other.goto("/journal");
+  await expect(entries(other).locator("strong")).toHaveText("Errands");
+  await expect(entries(other).getByRole("checkbox", { name: "post office" })).toBeChecked();
+  await other.context().close();
+});
+
 test("signing in on another device doesn't ask for today's check-in again", async ({ page, browser }) => {
   await enter(page, "/sign-up");
   await page.goto("/profile");

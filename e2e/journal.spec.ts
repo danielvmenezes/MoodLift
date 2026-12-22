@@ -54,7 +54,7 @@ test.describe("Journal list", () => {
   test("has no way to write a new entry, only a pointer to the quotes", async ({ page }) => {
     await openJournal(page);
     await expect(page).toHaveTitle("Journal · MoodLift");
-    await expect(page.locator("textarea:visible")).toHaveCount(0);
+    await expect(page.locator("[contenteditable]")).toHaveCount(0);
     const empty = page.getByTestId("journal-empty");
     await expect(empty).toContainText("No entries yet");
     await empty.getByRole("link", { name: "Go to quotes" }).click();
@@ -67,7 +67,7 @@ test.describe("Journal list", () => {
     await nav.getByRole("link", { name: "Journal" }).click();
     await expect(page).toHaveURL(/\/journal$/);
     await expect(nav.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
-    await expect(page.locator("textarea:visible")).toHaveCount(0);
+    await expect(page.locator("[contenteditable]")).toHaveCount(0);
   });
 });
 
@@ -110,7 +110,7 @@ test.describe("Writing from a quote", () => {
     // Typing past the limit stops exactly at it.
     await box.press("End");
     await box.pressSequentially("b".repeat(150));
-    await expect(box).toHaveValue("a".repeat(900) + "b".repeat(100));
+    await expect(box).toHaveText("a".repeat(900) + "b".repeat(100));
     await expect(counter).toContainText("Limit reached");
     await expect(counter).toHaveAttribute("data-level", "full");
   });
@@ -133,8 +133,11 @@ test.describe("Writing from a quote", () => {
     const entry = page.getByTestId("journal-entry");
     await expect(entry).toHaveCount(1);
     await expect(entry).toContainText(author);
-    // Line breaks are kept.
-    await expect(entry.locator("p").last()).toHaveText("A slow walk before work.\nTea on the balcony.");
+    // Line breaks are kept: each line is its own paragraph.
+    await expect(entry.getByTestId("journal-entry-text").locator("p")).toHaveText([
+      "A slow walk before work.",
+      "Tea on the balcony.",
+    ]);
     await expect(entry.locator("time")).toContainText("Today");
 
     await page.reload();
@@ -148,7 +151,7 @@ test.describe("Writing from a quote", () => {
     await page.keyboard.press("Escape");
 
     await openSheet(page);
-    await expect(page.getByTestId("journal-text")).toHaveValue("Half a thought");
+    await expect(page.getByTestId("journal-text")).toHaveText("Half a thought");
     await page.keyboard.press("Escape");
 
     const text = page.getByTestId("quote-text");
@@ -156,7 +159,7 @@ test.describe("Writing from a quote", () => {
     await page.getByTestId("next-quote-button").click();
     await expect(text).not.toHaveText(before);
     await openSheet(page);
-    await expect(page.getByTestId("journal-text")).toHaveValue("");
+    await expect(page.getByTestId("journal-text")).toHaveText("");
   });
 
   test("tapping Journal on the same quote again starts a new entry", async ({ page }) => {
@@ -203,7 +206,7 @@ test.describe("Editing in the journal", () => {
     await edit.click();
     const box = entry.getByTestId("journal-text");
     await expect(box).toBeFocused();
-    await expect(box).toHaveValue("Original thought.");
+    await expect(box).toHaveText("Original thought.");
     await box.fill("Changed my mind.");
     await entry.getByRole("button", { name: "Cancel" }).click();
     await expect(entry).toContainText("Original thought.");
@@ -230,7 +233,7 @@ test.describe("Editing in the journal", () => {
     await box.fill("a".repeat(LIMIT));
     await box.press("End");
     await box.pressSequentially("zz");
-    await expect(box).toHaveValue("a".repeat(LIMIT));
+    await expect(box).toHaveText("a".repeat(LIMIT));
     await expect(entry.getByTestId("journal-counter")).toContainText("Limit reached");
 
     await box.fill("");
@@ -269,6 +272,194 @@ test.describe("Editing in the journal", () => {
     await page.addStyleTag({ content: HIDE_OVERLAYS });
     const bg = await brightestPixel(page, "journal-entry");
     for (const c of colours) expectAA(c, bg);
+  });
+});
+
+/** What's stored for the only entry: Markdown. */
+const storedText = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("moodlift:journal:v3") ?? "[]")[0]?.text as string | undefined);
+const draftText = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("moodlift:journal-draft:v3") ?? "{}").text as string | undefined);
+
+/** Puts saved entries straight in, as if written earlier. */
+async function seedEntries(page: Page, ...texts: string[]) {
+  await page.evaluate((texts) => {
+    const entries = texts.map((text, i) => ({
+      id: `seed-${i}`,
+      createdAt: new Date(Date.now() - i * 60_000).toISOString(),
+      text,
+      quote: { id: "1", text: "A quote", author: "Someone" },
+    }));
+    localStorage.setItem("moodlift:journal:v3", JSON.stringify(entries));
+  }, texts);
+}
+
+test.describe("Formatting", () => {
+  test.beforeEach(({ page }) => openQuotes(page));
+
+  test("the Aa panel sets styles, and the saved entry shows them", async ({ page }) => {
+    await openSheet(page);
+    const sheet = page.getByTestId("journal-sheet");
+    const box = sheet.getByTestId("journal-text");
+    await expect(box).toBeFocused();
+    await expect(sheet.getByTestId("format-panel")).toBeHidden();
+
+    const aa = sheet.getByRole("button", { name: "Text style" });
+    await aa.click();
+    await expect(aa).toHaveAttribute("aria-expanded", "true");
+    // The panel's buttons leave the cursor where it was.
+    await sheet.getByRole("button", { name: "Title", exact: true }).click();
+    await expect(box).toBeFocused();
+    await expect(sheet.getByRole("button", { name: "Title", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.type("Sunday");
+    await page.keyboard.press("Enter");
+    // A new line after a title is body text again.
+    await expect(sheet.getByRole("button", { name: "Body" })).toHaveAttribute("aria-pressed", "true");
+
+    for (const [name, word] of [
+      ["Bold", "bold"],
+      ["Italic", "slanted"],
+      ["Underline", "under"],
+      ["Strikethrough", "gone"],
+    ]) {
+      const button = sheet.getByRole("button", { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.type(word);
+      await button.click();
+      await page.keyboard.type(" ");
+    }
+    await page.keyboard.type("plain, with a * star");
+    await expect(box.locator("h1")).toHaveText("Sunday");
+    await expect.poll(() => draftText(page)).toBe("# Sunday\n**bold** *slanted* ++under++ ~~gone~~ plain, with a \\* star");
+    await expect(sheet.getByTestId("journal-counter")).toContainText("51 / 1,000");
+
+    await sheet.getByTestId("journal-save").click();
+    await openJournal(page);
+    const text = page.getByTestId("journal-entry-text");
+    await expect(text.locator('[data-style="title"]')).toHaveText("Sunday");
+    await expect(text.locator("strong")).toHaveText("bold");
+    await expect(text.locator("em")).toHaveText("slanted");
+    await expect(text.locator("u")).toHaveText("under");
+    await expect(text.locator("s")).toHaveText("gone");
+    await expect(text).toContainText("plain, with a * star");
+  });
+
+  test("Markdown shortcuts format as you type, and lists carry on with Return", async ({ page }) => {
+    await openSheet(page);
+    const box = page.getByTestId("journal-text");
+    await expect(box).toBeFocused();
+    await page.keyboard.type("## Today");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("* one");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("two");
+    // An empty item ends the list.
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("after");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("1. first");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("second");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("[ ] milk");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("eggs");
+
+    await expect(box.locator("h2")).toHaveText("Today");
+    await expect(box.locator("ul").first().locator("li")).toHaveText(["one", "two"]);
+    await expect(box.locator("ol li")).toHaveText(["first", "second"]);
+    await expect(box.locator('[role="checkbox"]')).toHaveCount(2);
+    await expect
+      .poll(() => draftText(page))
+      .toBe("## Today\n* one\n* two\nafter\n1. first\n2. second\n- [ ] milk\n- [ ] eggs");
+  });
+
+  test("the list buttons make bulleted, dashed and numbered lists, and press again to undo", async ({ page }) => {
+    await openSheet(page);
+    const sheet = page.getByTestId("journal-sheet");
+    await sheet.getByRole("button", { name: "Text style" }).click();
+    const dashed = sheet.getByRole("button", { name: "Dashed list" });
+    await dashed.click();
+    await expect(dashed).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.type("a dash");
+    await expect(sheet.locator('ul[data-marker="-"] li')).toHaveText(["a dash"]);
+    await expect.poll(() => draftText(page)).toBe("- a dash");
+
+    await sheet.getByRole("button", { name: "Bulleted list" }).click();
+    await expect(sheet.locator('ul[data-marker="*"] li')).toHaveText(["a dash"]);
+    await expect.poll(() => draftText(page)).toBe("* a dash");
+
+    await sheet.getByRole("button", { name: "Numbered list" }).click();
+    await expect.poll(() => draftText(page)).toBe("1. a dash");
+    await sheet.getByRole("button", { name: "Numbered list" }).click();
+    await expect(sheet.getByRole("button", { name: "Numbered list" })).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => draftText(page)).toBe("a dash");
+
+    await sheet.getByRole("button", { name: "Checklist" }).click();
+    await expect.poll(() => draftText(page)).toBe("- [ ] a dash");
+  });
+
+  test("a saved checklist can be ticked without counting as an edit", async ({ page }) => {
+    await seedEntries(page, "Shopping\n- [ ] milk\n- [x] eggs");
+    await openJournal(page);
+    const entry = page.getByTestId("journal-entry");
+    const checks = entry.getByTestId("journal-check");
+    await expect(checks).toHaveCount(2);
+    await expect(checks.nth(0)).not.toBeChecked();
+    await expect(checks.nth(1)).toBeChecked();
+    await expect(entry.getByRole("checkbox", { name: "milk" })).toBeVisible();
+
+    await entry.getByText("milk").click();
+    await expect(checks.nth(0)).toBeChecked();
+    await expect.poll(() => storedText(page)).toBe("Shopping\n- [x] milk\n- [x] eggs");
+    await entry.getByRole("checkbox", { name: "eggs" }).press("Space");
+    await expect.poll(() => storedText(page)).toBe("Shopping\n- [x] milk\n- [ ] eggs");
+    await expect(entry.getByTestId("journal-edited")).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByTestId("journal-list")).toHaveAttribute("data-hydrated", "true");
+    await expect(checks.nth(0)).toBeChecked();
+    await expect(checks.nth(1)).not.toBeChecked();
+  });
+
+  test("editing keeps the formatting, and formatting doesn't count towards the limit", async ({ page }) => {
+    await seedEntries(page, `# Title\n**${"b".repeat(990)}**`);
+    await openJournal(page);
+    const entry = page.getByTestId("journal-entry");
+    await entry.getByRole("button", { name: /^Edit entry from/ }).click();
+    const box = entry.getByTestId("journal-text");
+    await expect(box.locator("h1")).toHaveText("Title");
+    await expect(box.locator("strong")).toHaveText("b".repeat(990));
+    // The line break counts, as it always has; the # and ** don't.
+    await expect(entry.getByTestId("journal-counter")).toContainText("996 / 1,000");
+    await page.keyboard.type("zzzzzzzzzz");
+    await expect(entry.getByTestId("journal-counter")).toContainText("1,000 / 1,000");
+    await entry.getByTestId("journal-update").click();
+    await expect.poll(() => storedText(page)).toBe(`# Title\n**${"b".repeat(990)}**zzzz`);
+  });
+
+  test("old plain entries look as before, and markup-looking text stays text", async ({ page }) => {
+    await seedEntries(
+      page,
+      "Just a thought, 2 * 3 = 6.\nSecond line.",
+      '<img src=x onerror="window.__hacked=1"><script>window.__hacked=1</script> **open',
+    );
+    await openJournal(page);
+    const [plain, html] = [0, 1].map((i) => page.getByTestId("journal-entry-text").nth(i));
+    await expect(plain.locator("p")).toHaveText(["Just a thought, 2 * 3 = 6.", "Second line."]);
+    await expect(plain.locator("strong, em")).toHaveCount(0);
+    await expect(html).toHaveText('<img src=x onerror="window.__hacked=1"><script>window.__hacked=1</script> **open');
+    await expect(html.locator("img, script")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as { __hacked?: number }).__hacked)).toBeUndefined();
+  });
+
+  test("the editor isn't loaded until the sheet opens", async ({ page }) => {
+    await expect(page.locator("[contenteditable]")).toHaveCount(0);
+    await openSheet(page);
+    await expect(page.getByTestId("journal-text")).toBeFocused();
   });
 });
 
