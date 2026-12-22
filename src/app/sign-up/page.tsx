@@ -22,7 +22,6 @@ export default function SignUpPage() {
             Profile
           </Link>
           <h1 className={styles.title}>Create account</h1>
-          <p className={styles.subtitle}>Keep your journal and check-ins with you on any device.</p>
         </div>
         <AuthForm mode="sign-up" />
       </main>

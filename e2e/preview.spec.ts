@@ -62,6 +62,7 @@ test("creating an account from the welcome screen opens everything", async ({ pa
   await expect(prompt(page)).toHaveCount(0);
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByLabel("Password", { exact: true }).fill("a-long-password");
+  await page.getByLabel("Confirm password").fill("a-long-password");
   await page.getByTestId("auth-form").getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/:3000\/$/);
   await page.getByRole("button", { name: "Skip for today" }).click();
@@ -175,7 +176,7 @@ test("prompts and locked pages fit, are legible (WCAG AA) and look right", async
   await page.waitForTimeout(400);
   await fits();
   await shot("welcome");
-  const note = prompt(page).getByText(/^Without an account/);
+  const note = prompt(page).getByText(/^Create an account to get quotes/);
   const colour = await note.evaluate((el) => getComputedStyle(el).color.match(/[\d.]+/g)!.map(Number));
   // It hides the contents to measure, so put them back after.
   const bg = await brightestPixel(page, "account-prompt");

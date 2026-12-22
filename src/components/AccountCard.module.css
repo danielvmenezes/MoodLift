@@ -46,7 +46,8 @@
 
 .button,
 .danger,
-.quiet {
+.quiet,
+.cancel {
   min-height: 44px;
   padding: 0 var(--lk-size-lg);
   border: 1px solid var(--border-control);
@@ -81,7 +82,8 @@
 
 .button:focus-visible,
 .danger:focus-visible,
-.quiet:focus-visible {
+.quiet:focus-visible,
+.cancel:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -93,9 +95,32 @@
   color: var(--danger-text);
 }
 
-/* Always in the page so it's announced, but takes no space when empty. */
-.error:empty {
+.done {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* Always in the page so they're announced, but take no space when empty. */
+.error:empty,
+.done:empty {
   position: absolute;
+}
+
+.subheading {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* A plain text button beside the form's main one. */
+.cancel {
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--ink-muted);
 }
 
 .title {

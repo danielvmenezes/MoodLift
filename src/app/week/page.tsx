@@ -37,7 +37,6 @@ export default function WeekPage() {
       <main className={styles.main}>
         <div className={styles.intro}>
           <h1 className={styles.title}>This week</h1>
-          <p className={styles.subtitle}>One quote to carry all week, and a few small things to go with it.</p>
         </div>
         <Suspense fallback={<div className={weekStyles.heroPlaceholder} aria-hidden="true" />}>
           <QuoteOfTheWeek />

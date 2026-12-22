@@ -58,20 +58,20 @@ The mood also shifts the accent colour and the waves: blue for anxious, green fo
 
 ## Accounts
 
-Accounts use Supabase Auth with an email and password (`/sign-up`, `/sign-in`, and the Account section on Profile). Signed in, journal entries, check-ins, breathing sessions and practice ticks are saved to the account and show up on every device.
+Accounts use Supabase Auth with an email and password (`/sign-up`, `/sign-in`, and the Account section on Profile). Signed in, journal entries, check-ins, breathing sessions and practice ticks are saved to the account and show up on every device. Creating an account asks for the password twice. Signed in, Profile can change the password (`changePassword` in `src/lib/account.ts`): it asks for the current one, which is checked by signing in again, and that fresh session also satisfies Supabase's "Secure password change" if it's turned on.
 
 - **Preview mode.** Without an account, people are asked to create one the first time they open the app each day, and can skip it. They then get five quotes a day, the quote of the week and the breathing exercise; check-ins, the journal, practices and the recap need an account. Support and credits are never interrupted, and entries already on the device stay readable. The daily limit (`PREVIEW_QUOTES` in `src/lib/preview.ts`) is kept in the browser, so a refresh doesn't reset it but clearing site data does.
 - **Local first.** Pages always read the copy in `localStorage`, so they work the same online or offline. Each change is saved there, then queued (`src/lib/sync-queue.ts`) and sent by `src/lib/account.ts`, which also fetches what other devices saved: at sign-in, when the tab is shown again, and when the connection returns. If two devices change the same entry, the last one to sync wins.
 - **First sign-in** adds whatever is already on the device to the account. **Signing out** removes the account's data from the device, and asks first if anything hasn't been saved. Data left by one account is never added to another.
-- **Privacy.** Row-level security lets each account read and write only its own rows, and signed-out visitors can't reach those tables at all. Entries aren't end-to-end encrypted, so the project's owners could read them in Supabase; the sign-up page says so.
+- **Privacy.** Row-level security lets each account read and write only its own rows, and signed-out visitors can't reach those tables at all. Entries aren't end-to-end encrypted, so the project's owners could read them in Supabase.
 - **Deleting an account** (on Profile) calls `delete_account()`, which can only delete the caller and takes all their rows with it.
-- **Supabase setting:** "Confirm email" is off (Authentication → Sign In / Providers → Email), because the built-in email service only reaches the project's own team. For the same reason there's no password reset yet; both need a custom SMTP service.
+- **Supabase setting:** "Confirm email" is off (Authentication → Sign In / Providers → Email), because the built-in email service only reaches the project's own team. For the same reason there's no way to reset a forgotten password yet; both need a custom SMTP service.
 
 The end-to-end tests use a stand-in for the auth and account endpoints (`e2e/fake-accounts.ts`), so they never create real accounts.
 
 ## Support
 
-MoodLift isn't professional help. `/support` (linked from Profile) says so and lists 999 and three Malaysian lines (Befrienders KL, Talian HEAL, Talian Kasih), plus the Find A Helpline directory for anyone elsewhere. The numbers and their sources are in `src/app/support/page.tsx`; recheck them before each release. After a Rough check-in the last screen links there too, and waits to be closed instead of closing itself.
+MoodLift isn't professional help. `/support` (linked from the last card on Profile) says so and lists 999 and three Malaysian lines (Befrienders KL, Talian HEAL, Talian Kasih), plus the Find A Helpline directory for anyone elsewhere. The numbers and their sources are in `src/app/support/page.tsx`; recheck them before each release. After a Rough check-in the last screen links there too, and waits to be closed instead of closing itself.
 
 ## Week
 

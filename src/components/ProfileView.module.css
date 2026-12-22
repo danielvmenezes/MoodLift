@@ -192,12 +192,6 @@
   font-weight: 600;
 }
 
-.settingHint {
-  font-size: var(--text-small);
-  line-height: 1.5;
-  color: var(--ink-muted);
-}
-
 /* On: accent track with the knob at the end. Off: outlined track, knob at the start. */
 .switch {
   position: relative;

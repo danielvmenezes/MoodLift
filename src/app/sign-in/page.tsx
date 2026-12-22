@@ -22,7 +22,6 @@ export default function SignInPage() {
             Profile
           </Link>
           <h1 className={styles.title}>Sign in</h1>
-          <p className={styles.subtitle}>Pick up your journal and check-ins where you left them.</p>
         </div>
         <AuthForm mode="sign-in" />
       </main>

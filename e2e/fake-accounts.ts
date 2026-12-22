@@ -56,6 +56,7 @@ export class FakeAccounts {
     const url = new URL(request.url());
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     if (url.pathname.endsWith("/logout")) return route.fulfill({ status: 204, headers: CORS });
+    if (url.pathname.endsWith("/user") && request.method() === "PUT") return this.updateUser(route);
     const { email, password } = request.postDataJSON() ?? {};
     const user = this.users.get(email);
     if (url.pathname.endsWith("/signup")) {
@@ -68,6 +69,21 @@ export class FakeAccounts {
       return this.json(route, 200, this.session(user));
     }
     return this.json(route, 400, { code: "invalid_credentials", message: "Invalid login credentials" });
+  }
+
+  /** Changes the signed-in person's password, refusing the one they have. */
+  private updateUser(route: Route) {
+    const request = route.request();
+    const token = request.headers()["authorization"]?.split(".")[1];
+    const me = token && JSON.parse(Buffer.from(token, "base64url").toString()).sub;
+    const user = [...this.users.values()].find((u) => u.id === me);
+    if (!user) return this.json(route, 401, { code: "bad_jwt", message: "invalid JWT" });
+    const { password } = request.postDataJSON() ?? {};
+    if (password === user.password) {
+      return this.json(route, 422, { code: "same_password", message: "New password should be different" });
+    }
+    user.password = password;
+    return this.json(route, 200, this.session(user).user);
   }
 
   private rest(route: Route) {

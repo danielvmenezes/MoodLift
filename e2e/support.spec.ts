@@ -22,6 +22,9 @@ test("a rough check-in waits and offers support", async ({ page }) => {
 test("Profile links to support, which fits and clears the nav", async ({ page }, info) => {
   await openAsMember(page);
   await page.goto("/profile");
+  // The last card on Profile, before the credits.
+  const cards = page.getByTestId("profile").locator(":scope > section");
+  await expect(cards.last()).toContainText("Need more than a quote?");
   await page.getByRole("link", { name: "Get support" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Get support" })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("It isn’t professional help");

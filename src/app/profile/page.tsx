@@ -15,7 +15,6 @@ export default function ProfilePage() {
       <main className={styles.main}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Profile</h1>
-          <p className={styles.subtitle}>How you’ve been feeling, day by day.</p>
         </div>
         <ProfileView />
       </main>

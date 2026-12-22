@@ -15,7 +15,6 @@ export default function JournalPage() {
       <main className={styles.main}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Journal</h1>
-          <p className={styles.subtitle}>Your reflections on the quotes that stayed with you, kept private.</p>
         </div>
         <JournalView />
       </main>
