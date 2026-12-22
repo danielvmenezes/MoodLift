@@ -40,7 +40,16 @@ Entries can be formatted, much like Apple Notes. The **Aa** button above the tex
 
 Entries are stored as a small Markdown subset in the same `text` field, so old plain entries still read the same. The syntax: `#`/`##`/`###` for the three heading styles, `**bold**`, `*italic*`, `++underline++`, `~~strike~~`, `* ` bullets, `- ` dashes, `1. ` numbers, and `- [ ] `/`- [x] ` checklist items. `src/lib/journal-format.ts` reads it into blocks that are rendered as React elements, never as HTML. The 1,000-character limit counts what's shown, not the formatting marks; the stored text can be up to 10,000 characters (`JOURNAL_STORED_LIMIT`, and the `journal_entries` check in `supabase/migrations/20261222000000_journal_entry_formatting.sql`). A dashed list typed directly under a bulleted one joins it, as Lexical keeps one marker per list.
 
-`/journal` (the Journal tab) lists past entries, newest first, each with its quote. Entries can be edited in place (the quote stays fixed) or deleted; there's no way to start an entry there.
+`/journal` (the Journal tab) lists past entries the way Notes does, so a screen holds six or more:
+- **Rows.** Each entry is a short row showing:
+  - its first line as a title;
+  - the time and a one-line preview (the next line, or the quote for a one-line entry), plus how many checklist items are left to do;
+  - the quote's author.
+- **Sections.** Rows sit under Today, Yesterday, Previous 7 days, Previous 30 days, then one section per month.
+- **Search** goes through the text, the quote and its author, ignoring case and accents.
+- **Mood chips** keep the entries whose quote helps that mood. The tags are fetched from `quote_moods` (`src/lib/quote-moods.ts`); offline, the chips don't show.
+
+Tapping a row opens the entry in a sheet (`EntrySheet.tsx`) with its full quote and formatting, where it can be edited (the quote stays fixed), deleted, or have its checklist ticked. There's no way to start an entry there. The list's sorting and summaries are plain functions in `src/lib/journal-list.ts`.
 
 Entries and the draft are kept in the browser's `localStorage` (`src/lib/journal.ts`). Without an account they stay on that device; signed in, entries are also saved to the account (see [Accounts](#accounts)). Drafts never leave the device.
 

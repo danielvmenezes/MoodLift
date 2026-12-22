@@ -1,179 +1,123 @@
 "use client";
 
-import { NotebookPen, Pencil, Trash2 } from "lucide-react";
+import { NotebookPen, Quote, Search } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePreview } from "@/lib/account";
-import {
-  deleteEntry,
-  isBlank,
-  toggleEntryCheck,
-  updateEntry,
-  useJournalEntries,
-  type JournalEntry,
-} from "@/lib/journal";
-import EntryContent from "./EntryContent";
-import EntryText from "./EntryText";
-import QuoteExcerpt from "./QuoteExcerpt";
+import { useToday } from "@/lib/day";
+import { deleteEntry, useJournalEntries, type JournalEntry } from "@/lib/journal";
+import { entrySummary, groupEntries, matchesSearch, rowTime } from "@/lib/journal-list";
+import { MOOD_NAMES, MOODS, type Mood } from "@/lib/mood";
+import { useQuoteMoods } from "@/lib/quote-moods";
+import EntrySheet, { formatWhen } from "./EntrySheet";
 import SignUpCard from "./SignUpCard";
 import styles from "./JournalView.module.css";
 
-/** "Today, 9:14 pm", "Yesterday, 8:02 am", "Mon 8 Dec, 7:30 pm" (year added when it isn't this one). */
-function formatWhen(iso: string, now = new Date()) {
-  const date = new Date(iso);
-  const time = date.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  if (days === 0) return `Today, ${time}`;
-  if (days === 1) return `Yesterday, ${time}`;
-  const day = date.toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
-  });
-  return `${day}, ${time}`;
+const noSubscribe = () => () => {};
+// False in the server HTML, true once React has taken over (tests wait for it).
+const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
+
+/** "12 entries", beside the page title once the entries are known. */
+export function JournalCount() {
+  const entries = useJournalEntries();
+  const hydrated = useHydrated();
+  if (!hydrated || entries.length === 0) return null;
+  return (
+    <span className={styles.count} data-testid="journal-count">
+      {entries.length === 1 ? "1 entry" : `${entries.length} entries`}
+    </span>
+  );
 }
 
-type Mode = "view" | "edit" | "confirm-delete";
-
-function Entry({ entry, onLastDeleted }: { entry: JournalEntry; onLastDeleted: () => void }) {
-  const [mode, setMode] = useState<Mode>("view");
-  const [text, setText] = useState(entry.text);
-  const editButton = useRef<HTMLButtonElement>(null);
-  const refocus = useRef(false);
-  const when = formatWhen(entry.createdAt);
-
-  // A half-open "Delete?" shouldn't still be waiting when the page is shown
-  // again. Unsaved edits are kept, like any other text on a kept-alive page.
-  useLayoutEffect(() => () => setMode((m) => (m === "confirm-delete" ? "view" : m)), []);
-
-  // After Save or Cancel, put focus back where editing started.
-  useEffect(() => {
-    if (mode === "view" && refocus.current) {
-      refocus.current = false;
-      editButton.current?.focus();
-    }
-  }, [mode]);
-
-  const finishEditing = () => {
-    refocus.current = true;
-    setMode("view");
-  };
-
+/** One line in the list: title, when, a preview and whose quote it's about. Opens the entry. */
+function Row({ entry, now, onOpen }: { entry: JournalEntry; now: Date; onOpen: () => void }) {
+  const { title, preview, openItems } = useMemo(() => entrySummary(entry.text, entry.quote), [entry.text, entry.quote]);
+  const todo = openItems > 0 ? `${openItems} to do` : null;
   return (
-    <li className={styles.entry} data-testid="journal-entry">
-      <article aria-label={`Entry from ${when}`}>
-        <header className={styles.entryHead}>
-          <p className={styles.when}>
-            <time dateTime={entry.createdAt}>{when}</time>
-            {entry.updatedAt && <span data-testid="journal-edited"> · Edited</span>}
-          </p>
-          {/* Each state gets its own key so the trash button is replaced, not
-              reused as "Delete", and Keep takes its place under the pointer:
-              a double click or a second Enter can't confirm by accident. */}
-          {mode === "confirm-delete" ? (
-            <span key="confirm" className={styles.actions} role="group" aria-labelledby={`confirm-${entry.id}`}>
-              <button
-                type="button"
-                className={styles.delete}
-                onClick={(event) => {
-                  // Move focus to a neighbour before this entry disappears.
-                  const item = event.currentTarget.closest("li");
-                  const next = item?.nextElementSibling ?? item?.previousElementSibling;
-                  const target = next?.querySelector<HTMLButtonElement>("button");
-                  if (target) target.focus();
-                  else onLastDeleted();
-                  deleteEntry(entry.id);
-                }}
-              >
-                Delete
-              </button>
-              <button type="button" className={styles.keep} autoFocus onClick={() => setMode("view")}>
-                Keep
-              </button>
-            </span>
-          ) : mode === "view" ? (
-            <span key="view" className={styles.actions}>
-              <button
-                ref={editButton}
-                type="button"
-                className={styles.icon}
-                aria-label={`Edit entry from ${when}`}
-                onClick={() => {
-                  setText(entry.text);
-                  setMode("edit");
-                }}
-              >
-                <Pencil size={16} strokeWidth={2} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className={styles.icon}
-                aria-label={`Delete entry from ${when}`}
-                onClick={() => setMode("confirm-delete")}
-              >
-                <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
-              </button>
-            </span>
-          ) : null}
-        </header>
-
-        {mode === "confirm-delete" && (
-          <p className={styles.confirm} id={`confirm-${entry.id}`}>
-            Delete this entry? You can’t undo this.
-          </p>
-        )}
-
-        <QuoteExcerpt quote={entry.quote} />
-
-        {mode === "edit" ? (
-          <form
-            className={styles.editForm}
-            aria-label={`Edit entry from ${when}`}
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (isBlank(text)) return event.currentTarget.querySelector<HTMLElement>("[contenteditable]")?.focus();
-              updateEntry(entry.id, text);
-              finishEditing();
-            }}
-          >
-            <EntryText value={text} onChange={setText} autoFocus />
-            <div className={styles.editActions}>
-              <button type="button" className={styles.cancel} onClick={finishEditing}>
-                Cancel
-              </button>
-              <button type="submit" className={styles.save} aria-disabled={isBlank(text)} data-testid="journal-update">
-                Save
-              </button>
-            </div>
-          </form>
-        ) : (
-          <EntryContent text={entry.text} className={styles.text} onToggle={(index) => toggleEntryCheck(entry.id, index)} />
-        )}
-      </article>
+    <li className={styles.item} data-testid="journal-entry" data-entry-id={entry.id}>
+      <button
+        type="button"
+        className={styles.row}
+        aria-label={[title, formatWhen(entry.createdAt, now), todo, preview, `About a quote by ${entry.quote.author}`]
+          .filter(Boolean)
+          .join(", ")}
+        onClick={onOpen}
+      >
+        <span className={styles.rowTitle}>{title}</span>
+        <span className={styles.rowLine}>
+          <time className={styles.rowTime} dateTime={entry.createdAt}>
+            {rowTime(entry.createdAt, now)}
+          </time>
+          {todo && <span className={styles.todo}>{todo}</span>}
+          <span className={styles.preview}>{preview}</span>
+        </span>
+        <span className={styles.rowQuote}>
+          <Quote size={12} strokeWidth={2.25} aria-hidden="true" />
+          <span className={styles.author}>{entry.quote.author}</span>
+        </span>
+      </button>
     </li>
   );
 }
 
-const noSubscribe = () => () => {};
-
-/** Past entries, newest first. New ones are written from the quote page. */
+/**
+ * Past entries, Notes-style: rows under date sections, newest first, with
+ * search and a filter by the moods their quotes help. A row opens the whole
+ * entry in a sheet. New entries are written from the quote page.
+ */
 export default function JournalView() {
   const entries = useJournalEntries();
   const preview = usePreview();
-  // False in the server HTML, true once React has taken over (tests wait for it).
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const emptyLink = useRef<HTMLAnchorElement>(null);
-  const focusEmpty = useRef(false);
+  const hydrated = useHydrated();
+  // Re-sorts the sections when the tab comes back on a new day.
+  useToday();
+  // Only once hydrated: entries live in this browser, so the server never lists them.
+  const now = hydrated ? new Date() : null;
 
-  // Deleting the last entry removes the focused button; land on the empty state.
+  const [query, setQuery] = useState("");
+  const [mood, setMood] = useState<Mood | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const emptyLink = useRef<HTMLAnchorElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  // Where focus goes once the sheet has closed: the entry's row, or after a
+  // delete the next one. Safari doesn't focus a tapped button, so the dialog
+  // alone can't be relied on to put it back.
+  const focusAfterClose = useRef<string | null | undefined>(undefined);
+
+  const quoteMoods = useQuoteMoods(entries.map((e) => e.quote.id));
+  const moodsOf = (entry: JournalEntry) => quoteMoods?.[entry.quote.id] ?? [];
+  const moods = MOODS.filter((m) => entries.some((e) => moodsOf(e).includes(m)));
+  // A mood that no entry has any more (after a delete) filters nothing.
+  const activeMood = mood && moods.includes(mood) ? mood : null;
+
+  const shown = entries.filter((e) => matchesSearch(e, query) && (!activeMood || moodsOf(e).includes(activeMood)));
+  const groups = now ? groupEntries(shown, now) : [];
+  const filtering = query.trim() !== "" || activeMood !== null;
+  const open = entries.find((e) => e.id === openId) ?? null;
+
   useEffect(() => {
-    if (entries.length === 0 && focusEmpty.current) {
-      focusEmpty.current = false;
-      emptyLink.current?.focus();
-    }
-  }, [entries.length]);
+    const target = focusAfterClose.current;
+    if (target === undefined || openId !== null) return;
+    focusAfterClose.current = undefined;
+    if (target) list.current?.querySelector<HTMLElement>(`[data-entry-id="${target}"] button`)?.focus();
+    // The last entry shown: the empty state, or the search if others are filtered out.
+    else (emptyLink.current ?? search.current)?.focus();
+  }, [openId, entries.length]);
+
+  const remove = (entry: JournalEntry) => {
+    // The next row down, or the one above; the empty state if it was the last.
+    const at = shown.findIndex((e) => e.id === entry.id);
+    const neighbour = shown[at + 1] ?? shown[at - 1];
+    focusAfterClose.current = neighbour?.id ?? null;
+    deleteEntry(entry.id);
+    setOpenId(null);
+  };
+
+  const clear = () => {
+    setQuery("");
+    setMood(null);
+  };
 
   return (
     <div className={styles.journal} data-testid="journal-list" data-hydrated={hydrated}>
@@ -191,12 +135,74 @@ export default function JournalView() {
           </Link>
         </div>
       ) : (
-        <ol className={styles.list} aria-label="Journal entries">
-          {entries.map((entry) => (
-            <Entry key={entry.id} entry={entry} onLastDeleted={() => (focusEmpty.current = true)} />
-          ))}
-        </ol>
+        <>
+          <div className={styles.tools}>
+            <div className={styles.search} role="search">
+              <Search className={styles.searchIcon} size={16} strokeWidth={2.25} aria-hidden="true" />
+              <input
+                ref={search}
+                type="search"
+                className={styles.searchInput}
+                placeholder="Search"
+                aria-label="Search entries"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                data-testid="journal-search"
+              />
+            </div>
+            {moods.length > 0 && (
+              <div className={styles.chips} role="group" aria-label="Filter by mood" data-testid="journal-moods">
+                <button type="button" className={styles.chip} aria-pressed={activeMood === null} onClick={() => setMood(null)}>
+                  All
+                </button>
+                {moods.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={styles.chip}
+                    aria-pressed={activeMood === m}
+                    onClick={() => setMood(activeMood === m ? null : m)}
+                  >
+                    {MOOD_NAMES[m]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div ref={list} className={styles.sections} aria-label="Journal entries" role="region">
+            {groups.map((group) => (
+              <section key={group.key} className={styles.section} aria-labelledby={`journal-${group.key}`}>
+                <h2 id={`journal-${group.key}`} className={styles.sectionTitle} data-testid="journal-section">
+                  {group.label}
+                </h2>
+                <ol className={styles.group}>
+                  {group.entries.map((entry) => (
+                    <Row key={entry.id} entry={entry} now={now!} onOpen={() => setOpenId(entry.id)} />
+                  ))}
+                </ol>
+              </section>
+            ))}
+            {groups.length === 0 && filtering && (
+              <div className={styles.noMatch} data-testid="journal-no-match" role="status">
+                <p>{query.trim() ? `No entries match “${query.trim()}”.` : "No entries for this mood."}</p>
+                <button type="button" className={styles.clear} onClick={clear}>
+                  Clear
+                </button>
+              </div>
+            )}
+          </div>
+        </>
       )}
+
+      <EntrySheet
+        entry={open}
+        onClose={() => {
+          focusAfterClose.current = openId;
+          setOpenId(null);
+        }}
+        onDelete={remove}
+      />
     </div>
   );
 }

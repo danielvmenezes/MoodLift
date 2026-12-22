@@ -123,14 +123,18 @@ test("formatting and ticked checklist items reach the account and other devices"
   await expect.poll(saved).toEqual(["**Errands**\n- [ ] post office"]);
 
   await page.goto("/journal");
-  await entries(page).getByRole("checkbox", { name: "post office" }).check();
+  await entries(page).getByRole("button").click();
+  await page.getByTestId("journal-entry-sheet").getByRole("checkbox", { name: "post office" }).check();
   await expect.poll(saved).toEqual(["**Errands**\n- [x] post office"]);
 
   const other = await newDevice(browser);
   await enter(other, "/sign-in");
   await other.goto("/journal");
-  await expect(entries(other).locator("strong")).toHaveText("Errands");
-  await expect(entries(other).getByRole("checkbox", { name: "post office" })).toBeChecked();
+  await expect(entries(other)).toContainText("Errands");
+  await entries(other).getByRole("button").click();
+  const opened = other.getByTestId("journal-entry-sheet");
+  await expect(opened.locator("strong")).toHaveText("Errands");
+  await expect(opened.getByRole("checkbox", { name: "post office" })).toBeChecked();
   await other.context().close();
 });
 
@@ -212,16 +216,20 @@ test("new, edited and deleted entries reach the other device", async ({ page, br
   const other = await newDevice(browser);
   await enter(other, "/sign-in");
   await other.goto("/journal");
-  await entries(other).getByRole("button", { name: /^Edit/ }).click();
-  await entries(other).getByTestId("journal-text").fill("Second thoughts");
-  await other.getByTestId("journal-update").click();
+  await entries(other).getByRole("button").click();
+  const edited = other.getByTestId("journal-entry-sheet");
+  await edited.getByRole("button", { name: "Edit entry" }).click();
+  await edited.getByTestId("journal-text").fill("Second thoughts");
+  await edited.getByTestId("journal-update").click();
   await expect.poll(saved).toEqual(["Second thoughts"]);
 
   await page.goto("/journal");
   await expect(entries(page)).toContainText("Second thoughts");
-  await expect(page.getByTestId("journal-edited")).toBeVisible();
-  await entries(page).getByRole("button", { name: /^Delete/ }).click();
-  await entries(page).getByRole("button", { name: "Delete", exact: true }).click();
+  await entries(page).getByRole("button").click();
+  const opened = page.getByTestId("journal-entry-sheet");
+  await expect(opened.getByTestId("journal-edited")).toBeVisible();
+  await opened.getByRole("button", { name: "Delete entry" }).click();
+  await opened.getByRole("button", { name: "Delete", exact: true }).click();
   await expect.poll(saved).toEqual([]);
 
   await other.reload();

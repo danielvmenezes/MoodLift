@@ -1,0 +1,162 @@
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-3xs);
+  min-width: 0;
+}
+
+.when {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.when:focus {
+  outline: none;
+}
+
+.edited {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lk-size-xs);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--fill-raised);
+  color: var(--ink-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+@media (hover: hover) {
+  .icon:hover {
+    background: var(--fill-strong);
+    color: var(--ink);
+  }
+}
+
+.keep,
+.delete,
+.cancel,
+.save {
+  height: 36px;
+  padding: 0 var(--lk-size-md);
+  border: none;
+  border-radius: 100px;
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.keep,
+.cancel {
+  background: var(--fill-raised);
+  color: var(--ink);
+}
+
+.delete {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.save {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .save:not([aria-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+}
+
+.save[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.icon:focus-visible,
+.keep:focus-visible,
+.delete:focus-visible,
+.cancel:focus-visible,
+.save:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.confirm {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--danger-text);
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lk-size-md);
+}
+
+.editActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--lk-size-xs);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+}
+
+/* 36px to look at, 44px to tap: the hit area reaches past the visible edge. */
+.icon,
+.keep,
+.delete,
+.cancel,
+.save {
+  position: relative;
+}
+
+.icon::after,
+.keep::after,
+.delete::after,
+.cancel::after,
+.save::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}

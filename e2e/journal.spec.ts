@@ -34,6 +34,14 @@ async function writeEntry(page: Page, text: string) {
   await expect(page.getByTestId("journal-sheet")).toBeHidden();
 }
 
+/** Opens an entry from its row; returns the entry's sheet. */
+async function openEntry(page: Page, index = 0) {
+  await page.getByTestId("journal-entry").nth(index).getByRole("button").click();
+  const sheet = page.getByTestId("journal-entry-sheet");
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
 async function colour(page: Page, selector: string) {
   return page.evaluate(
     (sel) => getComputedStyle(document.querySelector(sel)!).color.match(/[\d.]+/g)!.map(Number),
@@ -132,13 +140,22 @@ test.describe("Writing from a quote", () => {
     await expect(page).toHaveURL(/\/journal$/);
     const entry = page.getByTestId("journal-entry");
     await expect(entry).toHaveCount(1);
+    await expect(page.getByTestId("journal-section")).toHaveText(["Today"]);
+    // The first line is the row's title, the next its preview.
+    await expect(entry).toContainText("A slow walk before work.");
+    await expect(entry).toContainText("Tea on the balcony.");
     await expect(entry).toContainText(author);
+
+    const sheet = await openEntry(page);
+    await expect(sheet.locator("figure")).toContainText(author);
     // Line breaks are kept: each line is its own paragraph.
-    await expect(entry.getByTestId("journal-entry-text").locator("p")).toHaveText([
+    await expect(sheet.getByTestId("journal-entry-text").locator("p")).toHaveText([
       "A slow walk before work.",
       "Tea on the balcony.",
     ]);
-    await expect(entry.locator("time")).toContainText("Today");
+    await expect(sheet.locator("h2 time")).toContainText("Today");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
 
     await page.reload();
     await expect(page.getByTestId("journal-list")).toHaveAttribute("data-hydrated", "true");
@@ -200,74 +217,94 @@ test.describe("Editing in the journal", () => {
   });
 
   test("Cancel reverts, Save persists and marks the entry edited", async ({ page }) => {
-    const entry = page.getByTestId("journal-entry");
-    const edit = entry.getByRole("button", { name: /^Edit entry from/ });
+    const sheet = await openEntry(page);
+    const edit = sheet.getByRole("button", { name: "Edit entry" });
 
     await edit.click();
-    const box = entry.getByTestId("journal-text");
+    const box = sheet.getByTestId("journal-text");
     await expect(box).toBeFocused();
     await expect(box).toHaveText("Original thought.");
     await box.fill("Changed my mind.");
-    await entry.getByRole("button", { name: "Cancel" }).click();
-    await expect(entry).toContainText("Original thought.");
+    await sheet.getByRole("button", { name: "Cancel" }).click();
+    await expect(sheet).toContainText("Original thought.");
     await expect(edit).toBeFocused();
-    await expect(entry.getByTestId("journal-edited")).toHaveCount(0);
+    await expect(sheet.getByTestId("journal-edited")).toHaveCount(0);
 
     await edit.click();
     await box.fill("Changed my mind.");
-    await entry.getByTestId("journal-update").click();
+    await sheet.getByTestId("journal-update").click();
+    await expect(sheet).toContainText("Changed my mind.");
+    await expect(sheet.getByTestId("journal-edited")).toBeVisible();
+    // The row shows the change too.
+    await sheet.getByRole("button", { name: "Close" }).click();
+    const entry = page.getByTestId("journal-entry");
     await expect(entry).toContainText("Changed my mind.");
-    await expect(entry.getByTestId("journal-edited")).toBeVisible();
+    await expect(entry.getByRole("button")).toBeFocused();
 
     await page.reload();
     await expect(page.getByTestId("journal-list")).toHaveAttribute("data-hydrated", "true");
-    await expect(entry).toContainText("Changed my mind.");
-    await expect(entry.getByTestId("journal-edited")).toBeVisible();
+    await openEntry(page);
+    await expect(sheet).toContainText("Changed my mind.");
+    await expect(sheet.getByTestId("journal-edited")).toBeVisible();
+  });
+
+  test("closing mid-edit drops the edit, and the entry opens fresh", async ({ page }) => {
+    const sheet = await openEntry(page);
+    await sheet.getByRole("button", { name: "Edit entry" }).click();
+    await sheet.getByTestId("journal-text").fill("Not saved");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await openEntry(page);
+    await expect(sheet.getByTestId("journal-text")).toHaveCount(0);
+    await expect(sheet.getByTestId("journal-entry-text")).toHaveText("Original thought.");
   });
 
   test("the limit applies while editing, and an emptied entry can't be saved", async ({ page }) => {
-    const entry = page.getByTestId("journal-entry");
-    await entry.getByRole("button", { name: /^Edit entry from/ }).click();
-    const box = entry.getByTestId("journal-text");
+    const sheet = await openEntry(page);
+    await sheet.getByRole("button", { name: "Edit entry" }).click();
+    const box = sheet.getByTestId("journal-text");
 
     await box.fill("a".repeat(LIMIT));
     await box.press("End");
     await box.pressSequentially("zz");
     await expect(box).toHaveText("a".repeat(LIMIT));
-    await expect(entry.getByTestId("journal-counter")).toContainText("Limit reached");
+    await expect(sheet.getByTestId("journal-counter")).toContainText("Limit reached");
 
     await box.fill("");
-    await expect(entry.getByTestId("journal-update")).toBeDisabled();
+    await expect(sheet.getByTestId("journal-update")).toBeDisabled();
   });
 
   test("delete takes two steps", async ({ page }) => {
-    const entry = page.getByTestId("journal-entry");
-    await entry.getByRole("button", { name: /^Delete entry from/ }).click();
-    await entry.getByRole("button", { name: "Keep" }).click();
-    await expect(entry).toHaveCount(1);
-    await entry.getByRole("button", { name: /^Delete entry from/ }).click();
-    await entry.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect(entry).toHaveCount(0);
+    const sheet = await openEntry(page);
+    await sheet.getByRole("button", { name: "Delete entry" }).click();
+    await sheet.getByRole("button", { name: "Keep" }).click();
+    await expect(page.getByTestId("journal-entry")).toHaveCount(1);
+    await sheet.getByRole("button", { name: "Delete entry" }).click();
+    await sheet.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByTestId("journal-entry")).toHaveCount(0);
     await expect(page.getByTestId("journal-empty")).toBeVisible();
     // Focus doesn't fall back to the top of the page.
     await expect(page.getByRole("link", { name: "Go to quotes" })).toBeFocused();
   });
 
   test("a double click on delete keeps the entry, and the question is spelled out", async ({ page }) => {
-    const entry = page.getByTestId("journal-entry");
+    const sheet = await openEntry(page);
     // The second click lands on Keep, which takes the bin's place.
-    await entry.getByRole("button", { name: /^Delete entry from/ }).dblclick();
-    await expect(entry).toHaveCount(1);
-    await entry.getByRole("button", { name: /^Delete entry from/ }).click();
-    await expect(entry.getByRole("group", { name: "Delete this entry? You can’t undo this." })).toBeVisible();
-    await expect(entry.getByRole("button", { name: "Keep" })).toBeFocused();
+    await sheet.getByRole("button", { name: "Delete entry" }).dblclick();
+    await expect(page.getByTestId("journal-entry")).toHaveCount(1);
+    await sheet.getByRole("button", { name: "Delete entry" }).click();
+    await expect(sheet.getByRole("group", { name: "Delete this entry? You can’t undo this." })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Keep" })).toBeFocused();
   });
 
   test("entries are legible (WCAG AA)", async ({ page }) => {
     const colours = await Promise.all([
+      colour(page, "[data-testid=journal-section]"),
       colour(page, "[data-testid=journal-entry] time"),
-      colour(page, "[data-testid=journal-entry] p:last-child"),
-      colour(page, "[data-testid=journal-entry] figcaption"),
+      colour(page, "[data-testid=journal-entry] button > span:first-child"),
+      colour(page, "[data-testid=journal-entry] button > span:nth-child(2) > span:last-child"),
+      colour(page, "[data-testid=journal-entry] button > span:last-child"),
     ]);
     await page.addStyleTag({ content: HIDE_OVERLAYS });
     const bg = await brightestPixel(page, "journal-entry");
@@ -336,7 +373,8 @@ test.describe("Formatting", () => {
 
     await sheet.getByTestId("journal-save").click();
     await openJournal(page);
-    const text = page.getByTestId("journal-entry-text");
+    await expect(page.getByTestId("journal-entry")).toContainText("Sunday");
+    const text = (await openEntry(page)).getByTestId("journal-entry-text");
     await expect(text.locator('[data-style="title"]')).toHaveText("Sunday");
     await expect(text.locator("strong")).toHaveText("bold");
     await expect(text.locator("em")).toHaveText("slanted");
@@ -405,7 +443,9 @@ test.describe("Formatting", () => {
   test("a saved checklist can be ticked without counting as an edit", async ({ page }) => {
     await seedEntries(page, "Shopping\n- [ ] milk\n- [x] eggs");
     await openJournal(page);
-    const entry = page.getByTestId("journal-entry");
+    // The row counts what's left to do.
+    await expect(page.getByTestId("journal-entry")).toContainText("1 to do");
+    const entry = await openEntry(page);
     const checks = entry.getByTestId("journal-check");
     await expect(checks).toHaveCount(2);
     await expect(checks.nth(0)).not.toBeChecked();
@@ -419,8 +459,11 @@ test.describe("Formatting", () => {
     await expect.poll(() => storedText(page)).toBe("Shopping\n- [x] milk\n- [ ] eggs");
     await expect(entry.getByTestId("journal-edited")).toHaveCount(0);
 
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("journal-entry")).toContainText("1 to do");
     await page.reload();
     await expect(page.getByTestId("journal-list")).toHaveAttribute("data-hydrated", "true");
+    await openEntry(page);
     await expect(checks.nth(0)).toBeChecked();
     await expect(checks.nth(1)).not.toBeChecked();
   });
@@ -428,8 +471,8 @@ test.describe("Formatting", () => {
   test("editing keeps the formatting, and formatting doesn't count towards the limit", async ({ page }) => {
     await seedEntries(page, `# Title\n**${"b".repeat(990)}**`);
     await openJournal(page);
-    const entry = page.getByTestId("journal-entry");
-    await entry.getByRole("button", { name: /^Edit entry from/ }).click();
+    const entry = await openEntry(page);
+    await entry.getByRole("button", { name: "Edit entry" }).click();
     const box = entry.getByTestId("journal-text");
     await expect(box.locator("h1")).toHaveText("Title");
     await expect(box.locator("strong")).toHaveText("b".repeat(990));
@@ -448,9 +491,14 @@ test.describe("Formatting", () => {
       '<img src=x onerror="window.__hacked=1"><script>window.__hacked=1</script> **open',
     );
     await openJournal(page);
-    const [plain, html] = [0, 1].map((i) => page.getByTestId("journal-entry-text").nth(i));
+    const rows = page.getByTestId("journal-entry");
+    await expect(rows.nth(0)).toContainText("Just a thought, 2 * 3 = 6.");
+    await expect(rows.nth(1)).toContainText('<img src=x onerror="window.__hacked=1">');
+    const plain = (await openEntry(page, 0)).getByTestId("journal-entry-text");
     await expect(plain.locator("p")).toHaveText(["Just a thought, 2 * 3 = 6.", "Second line."]);
     await expect(plain.locator("strong, em")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    const html = (await openEntry(page, 1)).getByTestId("journal-entry-text");
     await expect(html).toHaveText('<img src=x onerror="window.__hacked=1"><script>window.__hacked=1</script> **open');
     await expect(html.locator("img, script")).toHaveCount(0);
     expect(await page.evaluate(() => (window as { __hacked?: number }).__hacked)).toBeUndefined();
@@ -460,6 +508,175 @@ test.describe("Formatting", () => {
     await expect(page.locator("[contenteditable]")).toHaveCount(0);
     await openSheet(page);
     await expect(page.getByTestId("journal-text")).toBeFocused();
+  });
+});
+
+/** Puts entries in written the given number of days ago, each about its own quote. */
+async function seedDated(page: Page, entries: { text: string; daysAgo: number; author?: string; quote?: string }[]) {
+  await page.evaluate((entries) => {
+    const now = new Date();
+    const list = entries.map((e, i) => {
+      // Noon on that day, so the section never depends on the time the test runs.
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() - e.daysAgo, 12, i);
+      return {
+        id: `dated-${i}`,
+        createdAt: at.toISOString(),
+        text: e.text,
+        quote: { id: String(100 + i), text: e.quote ?? `Quote ${i}`, author: e.author ?? "Someone" },
+      };
+    });
+    localStorage.setItem("moodlift:journal:v3", JSON.stringify(list));
+  }, entries);
+}
+
+/** Answers the quote mood tags request: quote id → mood slugs. */
+async function tagQuotes(page: Page, tags: Record<string, string[]> | "fail") {
+  await page.route("**/rest/v1/quote_moods**", (route) =>
+    tags === "fail"
+      ? route.fulfill({ status: 503, body: "" })
+      : route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify(
+            Object.entries(tags).flatMap(([id, moods]) => moods.map((slug) => ({ quote_id: Number(id), moods: { slug } }))),
+          ),
+        }),
+  );
+}
+
+test.describe("Finding entries", () => {
+  test.beforeEach(({ page }) => page.goto("/journal"));
+
+  test("entries sit under date sections, newest first, as short rows", async ({ page }) => {
+    const lastYear = Math.round((Date.now() - new Date(new Date().getFullYear() - 1, 5, 15).getTime()) / 86_400_000);
+    await seedDated(page, [
+      { text: "# Morning\nWalked to the river.", daysAgo: 0 },
+      { text: "Shopping\n- [ ] milk\n- [ ] bread\n- [x] eggs", daysAgo: 1 },
+      { text: "Three days back.", daysAgo: 3 },
+      { text: "Two weeks back.", daysAgo: 14 },
+      { text: "Last year.", daysAgo: lastYear },
+    ]);
+    await openJournal(page);
+    const sections = page.getByTestId("journal-section");
+    await expect(sections).toHaveText(["Today", "Yesterday", "Previous 7 days", "Previous 30 days", `June ${new Date().getFullYear() - 1}`]);
+    await expect(page.getByTestId("journal-count")).toHaveText("5 entries");
+
+    const rows = page.getByTestId("journal-entry");
+    // Title is the first line whatever its style; the preview is the next.
+    await expect(rows.nth(0)).toContainText("Morning");
+    await expect(rows.nth(0)).toContainText("Walked to the river.");
+    await expect(rows.nth(1)).toContainText("2 to do");
+    await expect(rows.nth(1)).toContainText("milk");
+    // A one-line entry previews its quote.
+    await expect(rows.nth(2)).toContainText("“Quote 2”");
+    await expect(rows.nth(1).getByRole("button")).toHaveAccessibleName(/^Shopping, Yesterday, 12:01 pm, 2 to do, milk/);
+    // Rows are short: several fit where one card used to.
+    const box = await rows.nth(0).boundingBox();
+    expect(box!.height).toBeLessThan(100);
+  });
+
+  test("an opened entry closes back to its row", async ({ page }) => {
+    await seedDated(page, [
+      { text: "First", daysAgo: 0 },
+      { text: "Second", daysAgo: 0 },
+    ]);
+    await openJournal(page);
+    const row = page.getByTestId("journal-entry").nth(1).getByRole("button");
+    await row.click();
+    const sheet = page.getByTestId("journal-entry-sheet");
+    await expect(sheet.getByTestId("journal-entry-text")).toHaveText("Second");
+    // Focus starts on the entry's date, not on a button.
+    await expect(sheet.getByRole("heading", { level: 2 })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(row).toBeFocused();
+  });
+
+  test("deleting from an entry moves focus to the next row", async ({ page }) => {
+    await seedDated(page, [
+      { text: "Keep me", daysAgo: 0 },
+      { text: "Delete me", daysAgo: 0 },
+      { text: "Next one", daysAgo: 1 },
+    ]);
+    await openJournal(page);
+    const sheet = await openEntry(page, 1);
+    await sheet.getByRole("button", { name: "Delete entry" }).click();
+    await sheet.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByTestId("journal-entry")).toHaveCount(2);
+    await expect(page.getByTestId("journal-entry").nth(1).getByRole("button")).toBeFocused();
+  });
+
+  test("search looks through the text, the quote and its author, ignoring case and accents", async ({ page }) => {
+    await seedDated(page, [
+      { text: "Coffee at the café", daysAgo: 0, author: "Marcus Aurelius" },
+      { text: "A quiet evening", daysAgo: 2, author: "Mary Oliver", quote: "Tell me, what is it you plan to do" },
+      { text: "Notes\n- [ ] call the dentist", daysAgo: 9, author: "Seneca" },
+    ]);
+    await openJournal(page);
+    const search = page.getByRole("searchbox", { name: "Search entries" });
+    const rows = page.getByTestId("journal-entry");
+
+    await search.fill("CAFE");
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Coffee at the café");
+    await search.fill("oliver");
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("A quiet evening");
+    await search.fill("plan to do");
+    await expect(rows).toContainText("A quiet evening");
+    await search.fill("dentist");
+    await expect(rows).toHaveCount(1);
+    await expect(page.getByTestId("journal-section")).toHaveText(["Previous 30 days"]);
+
+    await search.fill("zebra");
+    await expect(rows).toHaveCount(0);
+    const none = page.getByTestId("journal-no-match");
+    await expect(none).toContainText("No entries match “zebra”.");
+    await none.getByRole("button", { name: "Clear" }).click();
+    await expect(search).toHaveValue("");
+    await expect(rows).toHaveCount(3);
+  });
+
+  test("the mood filter keeps entries whose quote helps that mood", async ({ page }) => {
+    await tagQuotes(page, { 100: ["anxiety"], 101: ["sadness", "anxiety"], 102: ["burnout"] });
+    await seedDated(page, [
+      { text: "Racing thoughts", daysAgo: 0 },
+      { text: "Heavy day", daysAgo: 1 },
+      { text: "Running on empty", daysAgo: 2 },
+    ]);
+    await openJournal(page);
+    const moods = page.getByRole("group", { name: "Filter by mood" });
+    // Only moods some entry has; none for overwhelm.
+    await expect(moods.getByRole("button")).toHaveText(["All", "Anxious", "Burnt out", "Down"]);
+    await expect(moods.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    const rows = page.getByTestId("journal-entry");
+
+    await moods.getByRole("button", { name: "Anxious" }).click();
+    await expect(moods.getByRole("button", { name: "Anxious" })).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText("Racing thoughts");
+    await expect(rows.nth(1)).toContainText("Heavy day");
+
+    // Search narrows it further.
+    await page.getByRole("searchbox", { name: "Search entries" }).fill("heavy");
+    await expect(rows).toHaveCount(1);
+    await page.getByRole("searchbox", { name: "Search entries" }).fill("");
+
+    await moods.getByRole("button", { name: "Burnt out" }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Running on empty");
+    // Pressing the chosen mood again shows everything.
+    await moods.getByRole("button", { name: "Burnt out" }).click();
+    await expect(rows).toHaveCount(3);
+  });
+
+  test("without mood tags (offline, say) there's no mood filter, and the list still works", async ({ page }) => {
+    await tagQuotes(page, "fail");
+    await seedDated(page, [{ text: "Still here", daysAgo: 0 }]);
+    await openJournal(page);
+    await expect(page.getByTestId("journal-entry")).toContainText("Still here");
+    await expect(page.getByRole("searchbox", { name: "Search entries" })).toBeVisible();
+    await expect(page.getByTestId("journal-moods")).toHaveCount(0);
   });
 });
 
@@ -508,7 +725,9 @@ test.describe("Journal layout", () => {
     const entry = page.getByTestId("journal-entry");
     await expect(entry).toHaveCount(1);
     await shot("journal");
-    await entry.getByRole("button", { name: /^Edit entry from/ }).click();
+    const sheet = await openEntry(page);
+    await shot("journal-entry");
+    await sheet.getByRole("button", { name: "Edit entry" }).click();
     await shot("journal-edit");
   });
 });
